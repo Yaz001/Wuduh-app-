@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Wuduh - وضوح
 
 Wuduh is a private, login-free expense tracker for Android and iOS. Its name
@@ -149,3 +150,7 @@ The exact build steps for the shareable Shortcut are in
 
 Manual share/copy import remains available. Both flows avoid reading the full
 SMS inbox and keep the public Android build easier to explain in store review.
+=======
+# new-app
+fin
+>>>>>>> 581029b128f73ca18663234ad7c9910fd86837ef
