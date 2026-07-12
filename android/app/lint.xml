@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        Flutter rewrites ../local.properties with machine-local Windows paths.
+        It is generated build metadata, not app source or a publish artifact.
+    -->
+    <issue id="PropertyEscape">
+        <ignore path="../local.properties" />
+    </issue>
+</lint>

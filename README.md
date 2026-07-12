@@ -1,0 +1,151 @@
+# Wuduh - وضوح
+
+Wuduh is a private, login-free expense tracker for Android and iOS. Its name
+means "clarity" in Arabic. It
+turns bank transaction messages into a clean ledger, then summarizes income,
+expenses, categories, and month-to-month trends.
+
+Wuduh is an independent personal budgeting app. It is not affiliated with the
+Government of Oman, the Central Bank of Oman, or any commercial bank.
+
+## What is included
+
+- Animated splash and three-step onboarding
+- Dashboard with balance, monthly totals, category donut, weekly bars, and
+  recent activity
+- On-device bank SMS parser for common English and Arabic transaction wording
+- Amount, currency, direction, payee, date, and category extraction
+- Bank sender, account/card type, and masked-digit extraction
+- Automatic separation of multiple accounts or cards at the same bank
+- Local account management and account-based ledger filtering
+- Offline branded badges for popular Oman fuel, retail, telecom, café, delivery,
+  transport, online-shopping, and banking names
+- In-app supported-brand gallery backed by locally bundled, verified logo assets
+- Android text-share, paste import, and optional notification-based automatic
+  import without `READ_SMS`
+- iOS Shortcut handoff through `wuduh://sms?body=[URL-encoded message]`
+- Manual add, edit, details, and delete flows
+- Search and filters for month, category, income, and expense
+- Reports with category breakdowns and friendly smart insights
+- Light/dark themes, currency selection, demo data, and local-data controls
+- Custom Android adaptive/legacy and iOS launcher icons
+- Official Central Bank of Oman rial sign with light, medium, and bold weights
+
+## Omani rial sign
+
+Wuduh uses the official sign artwork published by the
+[Central Bank of Oman](https://cbo.gov.om/omrsymbol). The supplied CBO vectors
+are bundled as a small custom font mapped to `U+20C4` and rendered through one
+reusable money component.
+
+The implementation follows the official guidance: the sign stays to the left
+of the numeral in both LTR and RTL interfaces, matches the text height,
+preserves its geometry, retains spacing from the value, and inherits the text
+color for sufficient contrast. The source vectors and reproducible generator
+are in `assets/fonts/source/` and `tool/generate_omr_font.py`.
+
+## Privacy model
+
+Wuduh does not contain a network client or analytics SDK. SMS parsing is
+deterministic code that runs on the device. Extracted transactions and
+preferences are stored in the app's private local preferences as JSON. Full SMS
+bodies are discarded after extraction; a one-way local fingerprint is retained
+only to prevent duplicate imports.
+
+There is no registration, email, password, user account, or cloud
+synchronization. The app opens directly into the local experience.
+
+Android does not request SMS inbox access in the public store build. Users can
+share or paste one bank alert into Wuduh, or optionally enable Android
+Notification Access so matching bank SMS notifications are queued locally and
+imported when Wuduh opens. iOS does not provide inbox access to third-party
+apps, so Wuduh uses an explicit Shortcuts URL handoff.
+
+Wuduh is a personal budgeting tool, not a bank or financial institution.
+Merchant and bank names are used only to help users recognize transactions and
+do not imply sponsorship or endorsement.
+
+## Publishing
+
+Draft store copy, a hostable privacy policy, the SMS automation strategy, the
+iOS Shortcut blueprint, and the release checklist are in `store/`. Release signing is
+configured to require the publisher's private credentials instead of silently
+using a debug certificate.
+
+The reviewed logo-source register and trademark note are in
+`store/brand-assets.md`.
+
+## Project structure
+
+```text
+lib/
+  app/                 Application bootstrap
+  core/                Theme and formatters
+  data/
+    local/             Local persistence
+    repositories/      Transaction storage
+    services/          Native message handoff bridge
+  domain/
+    models/            Finance entities
+    services/          On-device SMS parser
+  presentation/
+    screens/           Product screens
+    state/             App state and derived insights
+    widgets/           Reusable cards, charts, and tiles
+android/               Kotlin text-share and deep-link bridge
+ios/                   Swift Shortcut/deep-link bridge
+test/                  Parser, state, persistence, and UI smoke tests
+```
+
+## Run locally
+
+Requirements: Flutter 3.38 or newer and a configured Android or iOS toolchain.
+
+```bash
+flutter pub get
+flutter run
+```
+
+Useful verification commands:
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+Regenerate launcher icons after changing `assets/icons/app_icon.png`:
+
+```bash
+dart run flutter_launcher_icons
+```
+
+Regenerate the Omani rial font after updating the official source vectors:
+
+```bash
+python -m pip install fonttools
+python tool/generate_omr_font.py
+```
+
+## iOS Shortcut setup
+
+1. Add each account/card in Wuduh with bank name, nickname, and last 4 digits.
+2. Create or install a Shortcut that receives message text.
+3. URL-encode the incoming message content.
+4. Open `wuduh://sms?body=[Encoded Text]`.
+
+The app opens the analyzer with the extracted message ready for review.
+The exact build steps for the shareable Shortcut are in
+`store/ios-shortcut-blueprint.md`.
+
+## Android import setup
+
+1. Add each account/card in Wuduh with bank name, nickname, and last 4 digits.
+2. For automatic import, open Settings → Automatic SMS setup and enable
+   **Wuduh automatic import** in Android Notification Access.
+3. Keep bank SMS previews visible in notifications.
+4. Wuduh queues matching bank notification text locally and imports it when the
+   app opens.
+
+Manual share/copy import remains available. Both flows avoid reading the full
+SMS inbox and keep the public Android build easier to explain in store review.
