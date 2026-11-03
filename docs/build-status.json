@@ -1,0 +1,26 @@
+{
+  "android": {
+    "artifact": "Rawq-Android-arm64.apk",
+    "build": "debug",
+    "abi": "arm64-v8a",
+    "minimum_android_api": 24,
+    "bytes": 88041897,
+    "sha256": "9417ea1ea794eb6b1dc834ade9800a98d19fac52e7c2e24267966fd1f62944e8",
+    "signature_verified": true
+  },
+  "ios": {
+    "artifact": null,
+    "status": "not_built",
+    "reason": "No Apple SDK/macOS builder configured. xtool builds SwiftPM projects, not this Flutter Xcode project. See docs/ios-build.md."
+  },
+  "backend": {
+    "implemented": true,
+    "publicly_deployed": false,
+    "tests_passed": 14
+  },
+  "flutter": {
+    "tests_passed": 7,
+    "analysis": "no issues found"
+  },
+  "device_installations": 0
+}

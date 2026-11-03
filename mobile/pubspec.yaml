@@ -1,0 +1,34 @@
+name: rawq
+description: إدارة الشاليهات والحجوزات والمصاريف
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  flutter_secure_storage: ^10.0.0
+  intl: ^0.20.2
+  image_picker: ^1.2.1
+  share_plus: ^12.0.1
+  cross_file: ^0.3.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/chalet.jpg
+  fonts:
+    - family: RawqArabic
+      fonts:
+        - asset: assets/fonts/Arabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Arabic-Bold.ttf
+          weight: 700

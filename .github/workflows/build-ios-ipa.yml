@@ -1,0 +1,145 @@
+name: Build Rawq downloadable iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Optional API URL ending in /v1; editable in this profile build's connection settings"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: [build/rawq-ios-20261103]
+    paths:
+      - "rawq-source.zip"
+      - "mobile/**"
+      - "rawq/mobile/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rawq-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    name: Compile iPhoneOS app and package unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Locate Flutter project or unpack source archive
+        id: source
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          root = pathlib.Path.cwd()
+          archive = root / "rawq-source.zip"
+          destination = root / "_rawq_source"
+          if archive.is_file():
+              destination.mkdir(exist_ok=True)
+              with zipfile.ZipFile(archive) as z:
+                  for item in z.infolist():
+                      target = (destination / item.filename).resolve()
+                      if not target.is_relative_to(destination.resolve()):
+                          raise SystemExit("Unsafe path in source archive")
+                  z.extractall(destination)
+          candidates = [
+              root / "mobile",
+              root / "rawq" / "mobile",
+              destination / "rawq" / "mobile",
+              destination / "mobile",
+          ]
+          project = next((p for p in candidates if (p / "pubspec.yaml").is_file()), None)
+          if project is None:
+              raise SystemExit("Upload rawq-source.zip or the complete Flutter source before building.")
+          if not (project / "ios" / "Runner.xcodeproj").is_dir():
+              raise SystemExit("The archive is missing the native Flutter iOS project.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"project={project}", file=output)
+          PY
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.9"
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        working-directory: ${{ steps.source.outputs.project }}
+        run: flutter pub get
+
+      - name: Analyze Flutter source
+        working-directory: ${{ steps.source.outputs.project }}
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        working-directory: ${{ steps.source.outputs.project }}
+        run: flutter test
+
+      - name: Compile an AOT iPhoneOS profile app without signing
+        working-directory: ${{ steps.source.outputs.project }}
+        env:
+          API_URL: ${{ inputs.api_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(build ios --profile --no-codesign)
+          if [ -n "${API_URL:-}" ]; then
+            args+=("--dart-define=API_BASE_URL=$API_URL")
+          fi
+          flutter "${args[@]}"
+
+      - name: Verify compiled binary and package IPA
+        working-directory: ${{ steps.source.outputs.project }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="build/ios/iphoneos/Runner.app/Runner"
+          test -f "$binary"
+          file "$binary" | tee ios-binary-info.txt
+          grep -q "Mach-O" ios-binary-info.txt
+          mkdir -p build/ios/package/Payload
+          ditto build/ios/iphoneos/Runner.app build/ios/package/Payload/Runner.app
+          (
+            cd build/ios/package
+            zip -qry ../Rawq-iOS-unsigned.ipa Payload
+          )
+          unzip -t build/ios/Rawq-iOS-unsigned.ipa
+          shasum -a 256 build/ios/Rawq-iOS-unsigned.ipa > build/ios/SHA256SUMS.txt
+          cat > build/ios/README.txt <<'TXT'
+          Rawq iOS profile build, compiled for iPhoneOS.
+          This IPA is unsigned. It requires appropriate signing and provisioning
+          before it can be installed on a normal iPhone.
+          No phone connection or installation is performed by this workflow.
+          The backend is separate and must be running.
+          The app's connection setting allows entering the backend API URL.
+          TXT
+
+      - name: Upload downloadable IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-iOS-unsigned-IPA
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ steps.source.outputs.project }}/build/ios/Rawq-iOS-unsigned.ipa
+            ${{ steps.source.outputs.project }}/build/ios/SHA256SUMS.txt
+            ${{ steps.source.outputs.project }}/build/ios/README.txt
+
+      - name: Upload build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-iOS-build-diagnostics
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            ${{ steps.source.outputs.project }}/ios/Podfile.lock
+            ${{ steps.source.outputs.project }}/build/ios/logs/**
+
