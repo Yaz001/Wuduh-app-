@@ -595,19 +595,32 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                       child: child,
                     ),
                   ),
-                  child: ListView(
-                    key: ValueKey(tab),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                    children: [
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: page,
+                  child: tab == 2 || tab == 4
+                      ? Padding(
+                          key: ValueKey(tab),
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 720),
+                              child: page,
+                            ),
+                          ),
+                        )
+                      : ListView(
+                          key: ValueKey(tab),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                          children: [
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 720,
+                                ),
+                                child: page,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),

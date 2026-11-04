@@ -223,6 +223,65 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     f.controller.dispose();
   });
+  for (final config in [
+    (const Size(360, 640), 1.0),
+    (const Size(390, 844), 1.6),
+  ]) {
+    testWidgets(
+      'properties and reports fit without scrolling at ${config.$1} scale ${config.$2}',
+      (tester) async {
+        tester.view.physicalSize = config.$1;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = config.$2;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final f = Fixture();
+        await tester.pumpWidget(RawqApp(controller: f.controller));
+        await tester.pumpAndSettle();
+        f.controller.properties.add(
+          Property.fromJson({
+            'id': 'p2',
+            'name': 'شاليه النخيل',
+            'location': 'السيب',
+            'weekday_baisa': 90000,
+            'weekend_baisa': 100000,
+            'photo_data': null,
+          }),
+        );
+        f.controller.report = Report.fromJson({
+          'month': '2026-11',
+          'totals': {'profit_baisa': -12345000},
+          'properties': [
+            {'name': 'شاليه السكينة', 'profit_baisa': -12345000},
+            {'name': 'شاليه النخيل', 'profit_baisa': 90000},
+          ],
+        });
+        await tester.tap(find.text('شاليهاتي').last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Scrollable), findsNothing);
+        expect(find.text('إضافة حجز').hitTestable(), findsOneWidget);
+        await tester.tap(find.byTooltip('شاليه التالي'));
+        await tester.pumpAndSettle();
+        expect(find.text('شاليه النخيل'), findsOneWidget);
+        await tester.tap(find.text('التقارير').last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Scrollable), findsNothing);
+        expect(find.text('تصدير كل السجلات CSV').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('أداء الشاليهات'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byTooltip('شاليه التالي'));
+        await tester.pumpAndSettle();
+        expect(find.text('شاليه النخيل'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        f.controller.dispose();
+      },
+    );
+  }
   testWidgets('login validates input before contacting the server', (
     tester,
   ) async {

@@ -1,0 +1,39 @@
+name: Build Rawq Android update
+on:
+  push:
+    branches: ['download/rawq-android-20261104']
+    paths: ['mobile/**', '.github/workflows/build-rawq-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug --target-platform android-arm64 --dart-define=API_BASE_URL=http://127.0.0.1:8080/v1
+      - name: Collect APK and signing verifier
+        run: |
+          mkdir -p android-artifact
+          cp mobile/build/app/outputs/flutter-apk/app-debug.apk android-artifact/Rawq-Android-arm64-ci.apk
+          find "$ANDROID_HOME/build-tools" -name apksigner.jar | sort -V | tail -1 | xargs -I '{}' cp '{}' android-artifact/apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-Android-1.0.1
+          path: android-artifact/
+          retention-days: 7
