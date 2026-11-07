@@ -204,7 +204,8 @@ Future<void> bookingDetails(
 
 class SummaryGrid extends StatelessWidget {
   final Report? report;
-  const SummaryGrid(this.report, {super.key});
+  final bool fitted;
+  const SummaryGrid(this.report, {super.key, this.fitted = false});
   @override
   Widget build(BuildContext context) {
     final r = report;
@@ -238,6 +239,86 @@ class SummaryGrid extends StatelessWidget {
         true,
       ),
     ];
+    if (fitted) {
+      Widget tile(int i) {
+        final e = entries[i];
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: e.$5 ? const Color(0xffedf3e9) : Colors.white,
+            border: Border.all(color: line),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      e.$1,
+                      maxLines: 2,
+                      style: const TextStyle(fontSize: 11, color: muted),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(e.$4, size: 17, color: const Color(0xff7a8d6f)),
+                ],
+              ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: e.$1 == 'حجوزات الشهر'
+                        ? Text(
+                            '${e.$2}',
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          )
+                        : MoneyText(e.$2, size: 25),
+                  ),
+                ),
+              ),
+              Text(
+                e.$3,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: muted),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return Column(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tile(0)),
+                const SizedBox(width: 12),
+                Expanded(child: tile(1)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tile(2)),
+                const SizedBox(width: 12),
+                Expanded(child: tile(3)),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (c, constraints) {
         final width = (constraints.maxWidth - 12) / 2;
@@ -1271,8 +1352,6 @@ class ReportsPage extends StatefulWidget {
 
 class _ReportsPageState extends State<ReportsPage> {
   RawqController get data => widget.data;
-  bool byProperty = false;
-  int index = 0;
   Future<void> share(BuildContext c) async {
     try {
       final bytes = Uint8List.fromList(
@@ -1301,25 +1380,6 @@ class _ReportsPageState extends State<ReportsPage> {
 
   @override
   Widget build(BuildContext c) {
-    final report = data.report;
-    final properties = report?.properties ?? <Json>[];
-    if (index >= properties.length) {
-      index = properties.isEmpty ? 0 : properties.length - 1;
-    }
-    final selected = byProperty && properties.isNotEmpty
-        ? properties[index]
-        : null;
-    int value(String key) => selected == null
-        ? report?.value(key) ?? 0
-        : (selected[key] as num?)?.toInt() ?? 0;
-    final entries = <(String, String)>[
-      ('الإيراد المنفّذ', '${money(value('revenue_baisa'))} ر.ع'),
-      ('المصاريف', '${money(value('expenses_baisa'))} ر.ع'),
-      ('الفائض التشغيلي', '${money(value('profit_baisa'))} ر.ع'),
-      ('حجوزات الشهر', '${value('bookings')}'),
-      ('الإشغال', '${value('occupancy_percent')}٪'),
-      ('الحجوزات القادمة', '${money(value('expected_baisa'))} ر.ع'),
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1393,82 +1453,26 @@ class _ReportsPageState extends State<ReportsPage> {
             ),
           ],
         ),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: false, label: Text('الملخص')),
-            ButtonSegment(value: true, label: Text('أداء الشاليهات')),
-          ],
-          selected: {byProperty},
-          onSelectionChanged: (v) => setState(() => byProperty = v.first),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: Surface(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: byProperty && properties.isEmpty
-                ? const Center(child: Text('أضف شاليهك لتبدأ التقارير.'))
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (selected != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            selected['name'],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(c).textTheme.titleLarge,
-                          ),
-                        ),
-                      for (var i = 0; i < entries.length; i++) ...[
-                        if (i > 0) const Divider(height: 1),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  entries[i].$1,
-                                  maxLines: 2,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: i == 2 ? green : muted,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  entries[i].$2,
-
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: i == 2 ? 21 : 18,
-                                    fontWeight: i == 2
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: i == 2 && value('profit_baisa') < 0
-                                        ? const Color(0xffa45f4b)
-                                        : ink,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+        const SizedBox(height: 8),
+        Expanded(child: SummaryGrid(data.report, fitted: true)),
+        const SizedBox(height: 12),
+        Surface(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            title: const Text('أداء الشاليهات'),
+            leading: const Icon(CupertinoIcons.house, color: green, size: 22),
+            trailing: const Icon(CupertinoIcons.chevron_back, size: 17),
+            onTap: () => showModalBottomSheet<void>(
+              context: c,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (_) => FractionallySizedBox(
+                heightFactor: .85,
+                child: _PropertyReportSheet(data),
+              ),
+            ),
           ),
         ),
-        if (byProperty && properties.isNotEmpty)
-          _PageStepper(
-            index: index,
-            count: properties.length,
-            label: 'شاليه',
-            onChanged: (v) => setState(() => index = v),
-          ),
         const SizedBox(height: 6),
         OutlinedButton.icon(
           onPressed: () => share(c),
@@ -1478,6 +1482,109 @@ class _ReportsPageState extends State<ReportsPage> {
       ],
     );
   }
+}
+
+class _PropertyReportSheet extends StatefulWidget {
+  final RawqController data;
+  const _PropertyReportSheet(this.data);
+  @override
+  State<_PropertyReportSheet> createState() => _PropertyReportSheetState();
+}
+
+class _PropertyReportSheetState extends State<_PropertyReportSheet> {
+  int index = 0;
+  @override
+  Widget build(BuildContext c) => AnimatedBuilder(
+    animation: widget.data,
+    builder: (c, _) {
+      final properties = widget.data.report?.properties ?? <Json>[];
+      if (index >= properties.length) {
+        index = properties.isEmpty ? 0 : properties.length - 1;
+      }
+      final p = properties.isEmpty ? null : properties[index];
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'أداء الشاليهات',
+                    style: Theme.of(c).textTheme.titleLarge,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'إغلاق',
+                  onPressed: () => Navigator.pop(c),
+                  icon: const Icon(CupertinoIcons.xmark, size: 18),
+                ),
+              ],
+            ),
+            Text(
+              DateFormat('MMMM yyyy', 'ar').format(widget.data.reportMonth),
+              style: const TextStyle(color: muted, fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+            if (p == null)
+              const Expanded(
+                child: Center(child: Text('أضف شاليهك لتبدأ التقارير.')),
+              )
+            else ...[
+              Text(
+                p['name'],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(c).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: SummaryGrid(
+                  Report.fromJson({
+                    'month': monthKey(widget.data.reportMonth),
+                    'totals': p,
+                    'properties': <Json>[],
+                  }),
+                  fitted: true,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('الإشغال', style: TextStyle(color: muted)),
+                  ),
+                  Text(
+                    '${p['occupancy_percent'] ?? 0}٪',
+                    style: const TextStyle(
+                      color: green,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              LinearProgressIndicator(
+                value:
+                    ((p['occupancy_percent'] as num?)?.toDouble() ?? 0) / 100,
+                minHeight: 4,
+                backgroundColor: softGreen,
+                color: green,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              _PageStepper(
+                index: index,
+                count: properties.length,
+                label: 'شاليه',
+                onChanged: (v) => setState(() => index = v),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class NoticesPage extends StatefulWidget {

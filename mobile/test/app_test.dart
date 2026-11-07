@@ -11,6 +11,14 @@ import 'package:rawq/models.dart';
 class MemoryStore extends SessionStore {
   String? value;
   MemoryStore([this.value]);
+  String? demoSnapshot;
+  @override
+  Future<String?> readDemo() async => demoSnapshot;
+  @override
+  Future<void> writeDemo(String value) async {
+    demoSnapshot = value;
+  }
+
   @override
   Future<String?> read() async => value;
   @override

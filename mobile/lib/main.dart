@@ -205,7 +205,35 @@ class _AuthPageState extends State<AuthPage> {
                       'شاليهاتك، بكل هدوء.',
                       style: TextStyle(color: muted, fontSize: 15),
                     ),
-                    const SizedBox(height: 38),
+                    const SizedBox(height: 20),
+                    OutlinedButton.icon(
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              setState(() {
+                                busy = true;
+                                error = null;
+                              });
+                              try {
+                                await widget.data.enterDemo();
+                              } catch (e) {
+                                if (mounted) {
+                                  setState(() => error = e.toString());
+                                }
+                              } finally {
+                                if (mounted) setState(() => busy = false);
+                              }
+                            },
+                      icon: const Icon(CupertinoIcons.play_circle, size: 19),
+                      label: const Text('تجربة بدون إنترنت'),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'حساب جاهز ببيانات تجريبية محفوظة على جهازك',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 11, color: muted),
+                    ),
+                    const SizedBox(height: 24),
                     Text(
                       register ? 'نبدأ مساحتك الخاصة' : 'أهلاً بعودتك',
                       style: Theme.of(c).textTheme.headlineMedium,
@@ -415,6 +443,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 style: TextStyle(color: muted, fontSize: 12),
               ),
               const SizedBox(height: 20),
+              if (!data.api.isDemo)
+                OutlinedButton(
+                  onPressed: () async {
+                    try {
+                      await data.forgetLocalSession();
+                      await data.enterDemo();
+                      if (c.mounted) Navigator.pop(c);
+                    } catch (e) {
+                      if (c.mounted) showError(c, e);
+                    }
+                  },
+                  child: const Text('فتح حساب التجربة بدون إنترنت'),
+                ),
               OutlinedButton(
                 onPressed: () async {
                   try {
@@ -556,6 +597,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         top: false,
         child: Column(
           children: [
+            if (data.api.isDemo)
+              Container(
+                width: double.infinity,
+                color: softGreen,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 3,
+                ),
+                child: const Text(
+                  'حساب تجريبي · البيانات على هذا الجهاز فقط',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11, color: green),
+                ),
+              ),
             if (data.error != null)
               Material(
                 color: const Color(0xfffff1dc),
