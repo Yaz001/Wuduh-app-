@@ -1,5 +1,8 @@
 # رَوق / Rawq
 
+Version 1.0.2 adds a persistent offline demo: tap **تجربة بدون إنترنت** (or use `demo@rawq.app` / `RawqDemo123`). No backend is needed for the demo. See [offline demo notes](docs/offline-demo.md). Reports keep the original card design without vertical page scrolling.
+
+
 A real Flutter application for iOS and Android, with a Node.js API and persistent SQLite storage. This is the implementation of the approved Arabic chalet-management design, including the refined expenses page. The HTML design review is separate and is not the mobile application.
 
 ## Included
@@ -21,7 +24,7 @@ No booking marketplace, payments, deposits, worker accounts or cleaning-task wor
 - `mobile/`: Flutter source and generated iOS/Android projects; `pubspec.lock` is committed.
 - `backend/`: Node 24 API, schema, tests, Dockerfile and online backup script.
 - `docs/`: API, deployment and iOS build notes.
-- `.github/workflows/mobile-builds.yml`: manually triggered Android APK and **unsigned** iOS IPA build jobs. Requires a GitHub repository/runner; it has not run merely because this file exists.
+- `.github/workflows/mobile-builds.yml`: manually triggered Android APK and **unsigned** iOS IPA build jobs. The dedicated iOS workflow has now run successfully on a hosted macOS runner; see docs/ios-build.md.
 
 ## Run the backend
 
@@ -102,4 +105,4 @@ Uses SQLite's online backup API, including committed WAL contents. Keep copies o
 
 ## Remaining distribution requirements
 
-Public hosting/domain, TLS configuration, platform signing, store accounts, privacy policy/support contact and native device acceptance testing belong to deployment. No Apple account, certificate or device was connected in this workspace. See `docs/ios-build.md` for the exact xtool/xcross limitation instead of assuming that a zip file is a built IPA.
+Public hosting/domain, TLS configuration, platform signing, store accounts, privacy policy/support contact and native device acceptance testing belong to deployment. No Apple account, certificate or device was connected in this workspace. See `docs/ios-build.md` for the verified iOS artifact and the xtool/xcross investigation.

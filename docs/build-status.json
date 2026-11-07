@@ -4,14 +4,31 @@
     "build": "debug",
     "abi": "arm64-v8a",
     "minimum_android_api": 24,
-    "bytes": 88041897,
-    "sha256": "9417ea1ea794eb6b1dc834ade9800a98d19fac52e7c2e24267966fd1f62944e8",
-    "signature_verified": true
+    "bytes": 88087791,
+    "sha256": "97a8e81d4ce4882c9a1b44f9b2bd15e4efb060c241f94cff7180ab5feb90f764",
+    "signature_verified": true,
+    "version": "1.0.2",
+    "version_code": 3,
+    "workflow_run": "https://github.com/Yaz001/new-app/actions/runs/42406683947",
+    "source_commit": "03ed538",
+    "certificate_sha256": "d2ac4cba114667e1e4e519b03651bf7f665a32c4b5f34b79068bfbd42d2baae0",
+    "offline_demo": true
   },
   "ios": {
-    "artifact": null,
-    "status": "not_built",
-    "reason": "No Apple SDK/macOS builder configured. xtool builds SwiftPM projects, not this Flutter Xcode project. See docs/ios-build.md."
+    "artifact": "ios/Rawq-iOS-unsigned.ipa",
+    "status": "built_and_verified",
+    "build": "profile",
+    "signed": false,
+    "abi": "arm64",
+    "minimum_ios": "15.0",
+    "bytes": 10873800,
+    "sha256": "3107ead5880d3f090c77385bf19112df81000e3c002b23eab4216195232b3cc7",
+    "workflow_run": "https://github.com/Yaz001/new-app/actions/runs/42406683947",
+    "branch": "download/rawq-android-20261104",
+    "source_commit": "03ed538",
+    "version": "1.0.2",
+    "version_code": 3,
+    "offline_demo": true
   },
   "backend": {
     "implemented": true,
@@ -19,7 +36,7 @@
     "tests_passed": 14
   },
   "flutter": {
-    "tests_passed": 7,
+    "tests_passed": 11,
     "analysis": "no issues found"
   },
   "device_installations": 0
