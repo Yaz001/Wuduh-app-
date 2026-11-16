@@ -1,0 +1,34 @@
+name: Rawq local sample iOS build
+on:
+  push:
+    branches: ['design/apple-ui-20261116']
+    paths: ['.github/workflows/local-sample-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build ios --profile --no-codesign --dart-define=RAWQ_LOCAL_TEST_ACCOUNT=true
+      - name: Package compiled iPhone app
+        run: |
+          mkdir -p ios-artifact/Payload
+          cp -R mobile/build/ios/iphoneos/Runner.app ios-artifact/Payload/
+          cd ios-artifact
+          zip -qry Rawq-Apple-UI-1.1.2-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-Apple-UI-iOS-1.1.2-unsigned
+          path: ios-artifact/Rawq-Apple-UI-1.1.2-unsigned.ipa
+          retention-days: 14
