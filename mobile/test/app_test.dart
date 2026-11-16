@@ -11,14 +11,6 @@ import 'package:rawq/models.dart';
 class MemoryStore extends SessionStore {
   String? value;
   MemoryStore([this.value]);
-  String? demoSnapshot;
-  @override
-  Future<String?> readDemo() async => demoSnapshot;
-  @override
-  Future<void> writeDemo(String value) async {
-    demoSnapshot = value;
-  }
-
   @override
   Future<String?> read() async => value;
   @override
@@ -39,7 +31,27 @@ class Fixture {
   bool unauthorized = false;
   bool offline = false;
   late final RawqController controller;
-  Fixture() {
+  final properties = <Json>[
+    {
+      'id': 'p1',
+      'name': 'شاليه السكينة',
+      'location': 'بركاء',
+      'weekday_baisa': 65000,
+      'weekend_baisa': 85000,
+      'photo_data': null,
+    },
+  ];
+  Fixture({bool multipleProperties = false}) {
+    if (multipleProperties) {
+      properties.add({
+        'id': 'p2',
+        'name': 'مزرعة النخيل',
+        'location': 'السيب',
+        'weekday_baisa': 75000,
+        'weekend_baisa': 100000,
+        'photo_data': null,
+      });
+    }
     controller = RawqController(
       Api(
         baseUrl: 'http://localhost/v1',
@@ -59,20 +71,17 @@ class Fixture {
           }
           Json result = {};
           switch (path) {
+            case '/v1/auth/login':
+            case '/v1/auth/register':
+              result = {
+                'token': 'test-session',
+                'user': {'id': 'u1', 'name': 'علي', 'email': 'ali@example.com'},
+              };
             case '/v1/sync':
               result = {
                 'user': {'id': 'u1', 'name': 'علي', 'email': 'ali@example.com'},
                 'today': dayKey(muscatToday()),
-                'properties': [
-                  {
-                    'id': 'p1',
-                    'name': 'شاليه السكينة',
-                    'location': 'بركاء',
-                    'weekday_baisa': 65000,
-                    'weekend_baisa': 85000,
-                    'photo_data': null,
-                  },
-                ],
+                'properties': properties,
                 'bookings': [],
                 'expenses': expenses,
                 'price_rules': [],
@@ -92,7 +101,19 @@ class Fixture {
                   'bookings': 0,
                   'occupancy_percent': 0,
                 },
-                'properties': [],
+                'properties': properties
+                    .map(
+                      (p) => {
+                        'name': p['name'],
+                        'property_id': p['id'],
+                        'revenue_baisa': 0,
+                        'expenses_baisa': 0,
+                        'profit_baisa': 0,
+                        'bookings': 0,
+                        'occupancy_percent': 0,
+                      },
+                    )
+                    .toList(),
               };
             case '/v1/expenses':
               final body = Json.from(jsonDecode(request.body));
@@ -193,7 +214,7 @@ void main() {
       'فاتورة ماء',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'المبلغ (ر.ع)'),
+      find.byKey(const ValueKey('expense-amount')),
       '١٢٫٣٤٥',
     );
     await tester.ensureVisible(find.text('حفظ'));
@@ -297,9 +318,10 @@ void main() {
     f.store.value = null;
     await tester.pumpWidget(RawqApp(controller: f.controller));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('دخول'));
     await tester.tap(find.text('دخول'));
     await tester.pumpAndSettle();
-    expect(find.text('اكتب بريداً إلكترونياً صحيحاً'), findsOneWidget);
+    expect(find.text('أدخل بريدك أو اسم المستخدم'), findsOneWidget);
     expect(f.requests, isEmpty);
     await tester.pumpWidget(const SizedBox());
     f.controller.dispose();

@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../controller.dart';
 import '../models.dart';
 import '../ui.dart';
@@ -16,13 +18,14 @@ Future<void> editor(
   DateTime? initialDate,
 }) async {
   if (mode != 'property' && data.properties.isEmpty) {
-    success(context, 'أضف شاليهك أولاً');
+    success(context, tr(context, 'أضف شاليهك أولاً'));
     return;
   }
-  await showModalBottomSheet<void>(
+  await showRawqSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    backgroundColor: context.palette.canvas,
     sheetAnimationStyle: AnimationStyle(
       duration: motion(context, 240),
       reverseDuration: motion(context, 180),
@@ -83,9 +86,7 @@ class _EditorSheetState extends State<EditorSheet> {
         : e != null
         ? DateTime.parse(e.date)
         : widget.initialDate ?? muscatToday();
-    end = b != null
-        ? DateTime.parse(b.end)
-        : start.add(const Duration(days: 1));
+    end = b != null ? DateTime.parse(b.end) : start.add(Duration(days: 1));
     propertyId =
         b?.propertyId ??
         e?.propertyId ??
@@ -145,12 +146,11 @@ class _EditorSheetState extends State<EditorSheet> {
   }
 
   Future<void> pickDate(bool checkout) async {
-    final chosen = await showDatePicker(
-      context: context,
+    final chosen = await pickAdaptiveDate(
+      context,
       initialDate: checkout ? end : start,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100, 12, 31),
-      locale: const Locale('ar'),
     );
     if (chosen == null || !mounted) return;
     setState(() {
@@ -158,7 +158,7 @@ class _EditorSheetState extends State<EditorSheet> {
         end = chosen;
       } else {
         start = chosen;
-        if (!end.isAfter(start)) end = start.add(const Duration(days: 1));
+        if (!end.isAfter(start)) end = start.add(Duration(days: 1));
       }
     });
     if (mode == 'booking' && !maintenance) loadQuote();
@@ -172,13 +172,13 @@ class _EditorSheetState extends State<EditorSheet> {
     int lines = 1,
     TextInputType? keyboard,
   }) => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
     child: TextFormField(
       controller: controller,
       enabled: !busy,
       maxLines: lines,
       keyboardType: currency
-          ? const TextInputType.numberWithOptions(decimal: true)
+          ? TextInputType.numberWithOptions(decimal: true)
           : keyboard,
       textInputAction: lines == 1
           ? TextInputAction.next
@@ -188,11 +188,25 @@ class _EditorSheetState extends State<EditorSheet> {
           : lines > 1
           ? 1000
           : 100,
-      decoration: InputDecoration(labelText: label, counterText: ''),
+      style: TextStyle(fontSize: 15, color: context.palette.ink),
+      textDirection: currency ? TextDirection.ltr : null,
+      decoration: InputDecoration(
+        labelText: tr(context, label),
+        labelStyle: TextStyle(fontSize: 12, color: context.palette.muted),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        counterText: '',
+      ),
       validator: (v) {
-        if (required && (v ?? '').trim().isEmpty) return 'هذا الحقل مطلوب';
+        if (required && (v ?? '').trim().isEmpty) {
+          return tr(context, 'هذا الحقل مطلوب');
+        }
         if (currency && parseBaisa(v ?? '') == null) {
-          return 'اكتب مبلغاً صحيحاً، حتى ٣ خانات عشرية';
+          return tr(context, 'اكتب مبلغاً صحيحاً، حتى ٣ خانات عشرية');
         }
         return null;
       },
@@ -203,22 +217,22 @@ class _EditorSheetState extends State<EditorSheet> {
       Expanded(
         child: OutlinedButton.icon(
           onPressed: busy ? null : () => pickDate(false),
-          icon: const Icon(CupertinoIcons.calendar, size: 17),
-          label: Text(
-            '${mode == 'expense' ? 'التاريخ' : 'الوصول'}\n${displayDate(dayKey(start))}',
-            style: const TextStyle(fontSize: 12),
+          icon: Icon(CupertinoIcons.calendar, size: 17),
+          label: AppText(
+            '${mode == 'expense' ? 'التاريخ' : 'الوصول'}\n${uiDate(context, dayKey(start))}',
+            style: TextStyle(fontSize: 12),
           ),
         ),
       ),
       if (mode != 'expense') ...[
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: busy ? null : () => pickDate(true),
-            icon: const Icon(CupertinoIcons.calendar, size: 17),
-            label: Text(
-              'المغادرة\n${displayDate(dayKey(end))}',
-              style: const TextStyle(fontSize: 12),
+            icon: Icon(CupertinoIcons.calendar, size: 17),
+            label: AppText(
+              'المغادرة\n${uiDate(context, dayKey(end))}',
+              style: TextStyle(fontSize: 12),
             ),
           ),
         ),
@@ -237,20 +251,31 @@ class _EditorSheetState extends State<EditorSheet> {
       final bytes = await x.readAsBytes();
       if (!mounted) return;
       if (bytes.length > 2000000) {
-        setState(() => error = 'اختر صورة أقل من ٢ ميجابايت');
+        setState(() => error = tr(context, 'اختر صورة أقل من ٢ ميجابايت'));
         return;
       }
       setState(() => photo = base64Encode(bytes));
     } catch (_) {
-      if (mounted) setState(() => error = 'تعذر فتح الصور. تحقق من إذن الوصول');
+      if (mounted) {
+        setState(
+          () => error = tr(context, 'تعذر فتح الصور. تحقق من إذن الوصول'),
+        );
+      }
     }
   }
 
   Future<void> save() async {
+    final photoSavedWarning = tr(
+      context,
+      'الشاليه محفوظ؛ تعذر رفع الصورة. يمكنك إضافتها لاحقاً.',
+    );
     if (!form.currentState!.validate()) return;
     if ((mode == 'booking' || mode == 'season') && !end.isAfter(start)) {
       setState(
-        () => error = 'المغادرة أو نهاية الموسم يجب أن تكون بعد البداية',
+        () => error = tr(
+          context,
+          'المغادرة أو نهاية الموسم يجب أن تكون بعد البداية',
+        ),
       );
       return;
     }
@@ -258,7 +283,7 @@ class _EditorSheetState extends State<EditorSheet> {
       busy = true;
       error = null;
     });
-    String savedMessage = 'تم الحفظ بنجاح';
+    String savedMessage = tr(context, 'تم الحفظ بنجاح');
     try {
       if (mode == 'property') {
         final body = <String, dynamic>{
@@ -288,8 +313,7 @@ class _EditorSheetState extends State<EditorSheet> {
                 body: {'photo_data': photo},
               );
             } catch (_) {
-              savedMessage =
-                  'الشاليه محفوظ؛ تعذر رفع الصورة. يمكنك إضافتها لاحقاً.';
+              savedMessage = photoSavedWarning;
             }
           }
           await data.refresh();
@@ -351,222 +375,568 @@ class _EditorSheetState extends State<EditorSheet> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final title = switch (mode) {
-      'property' =>
-        widget.property == null ? 'إضافة شاليه' : 'تعديل الشاليه والأسعار',
-      'booking' => widget.booking == null ? 'إضافة حجز' : 'تعديل الحجز',
-      'expense' => widget.expense == null ? 'إضافة مصروف' : 'تعديل المصروف',
-      _ => 'أسعار موسم خاص',
-    };
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+  Future<void> _expenseChoice({required bool property}) async {
+    final c = context;
+    final options = property
+        ? {for (final p in data.properties) p.id: p.name}
+        : {for (final value in expenseCategories) value: tr(c, value)};
+    final chosen = await showCupertinoModalPopup<String>(
+      context: c,
+      builder: (sheet) => CupertinoActionSheet(
+        title: AppText(property ? 'الشاليه' : 'نوع المصروف'),
+        actions: options.entries
+            .map(
+              (entry) => CupertinoActionSheetAction(
+                onPressed: () => Navigator.pop(sheet, entry.key),
+                child: AppText(entry.value, translate: false),
+              ),
+            )
+            .toList(),
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(sheet),
+          child: const AppText('رجوع'),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      setState(() {
+        if (property) {
+          propertyId = chosen;
+        } else {
+          category = chosen;
+        }
+      });
+      if (mode == 'booking' && !maintenance) loadQuote();
+    }
+  }
+
+  Widget _expenseRow(
+    BuildContext c, {
+    required IconData icon,
+    required String label,
+    required String value,
+    required VoidCallback? onTap,
+  }) => PressInkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: c.palette.green),
+          const SizedBox(width: 10),
+          AppText(label, style: TextStyle(fontSize: 14, color: c.palette.ink)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: AppText(
+              value,
+              translate: false,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, color: c.palette.muted),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Icon(nextIcon(c), size: 13, color: c.palette.muted),
+        ],
+      ),
+    ),
+  );
+
+  Widget _expenseForm(BuildContext c) {
+    final propertyName = data.propertyName(propertyId);
+    final plain = InputDecoration(
+      filled: false,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      contentPadding: EdgeInsets.zero,
+      counterText: '',
+    );
+    return Material(
+      color: c.palette.canvas,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+        child: SingleChildScrollView(
+          child: SafeArea(
+            top: false,
+            child: Form(
+              key: form,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        AppIconButton(
+                          onPressed: busy ? null : () => Navigator.pop(c),
+                          tooltip: 'إغلاق',
+                          icon: const Icon(CupertinoIcons.xmark, size: 17),
+                        ),
+                        Expanded(
+                          child: AppText(
+                            widget.expense == null
+                                ? 'إضافة مصروف'
+                                : 'تعديل المصروف',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(c).textTheme.titleMedium,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: busy ? null : save,
+                          child: busy
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: AdaptiveProgress(),
+                                )
+                              : const AppText('حفظ'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Surface(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppText(
+                                  'المبلغ',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: c.palette.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Semantics(
+                                  label: tr(c, 'المبلغ (ر.ع)'),
+                                  child: TextFormField(
+                                    key: const ValueKey('expense-amount'),
+                                    controller: amount,
+                                    enabled: !busy,
+                                    textDirection: TextDirection.ltr,
+                                    style: TextStyle(
+                                      fontSize: 28,
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w500,
+                                      color: c.palette.ink,
+                                    ),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    textInputAction: TextInputAction.next,
+                                    maxLength: 14,
+                                    decoration: plain.copyWith(
+                                      hintText: '0.000',
+                                      hintStyle: TextStyle(
+                                        color: c.palette.muted.withValues(
+                                          alpha: .55,
+                                        ),
+                                        fontSize: 28,
+                                      ),
+                                    ),
+                                    validator: (value) =>
+                                        parseBaisa(value ?? '') == null
+                                        ? tr(
+                                            c,
+                                            'اكتب مبلغاً صحيحاً، حتى ٣ خانات عشرية',
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          AppText(
+                            'ر.ع',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: c.palette.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Surface(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.doc_text,
+                            size: 19,
+                            color: c.palette.muted,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: TextFormField(
+                              key: const ValueKey('expense-description'),
+                              controller: name,
+                              enabled: !busy,
+                              maxLength: 100,
+                              textInputAction: TextInputAction.done,
+                              decoration: plain.copyWith(
+                                labelText: tr(c, 'وصف المصروف'),
+                                floatingLabelBehavior:
+                                    FloatingLabelBehavior.never,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                              ),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: c.palette.ink,
+                              ),
+                              validator: (value) => (value ?? '').trim().isEmpty
+                                  ? tr(c, 'هذا الحقل مطلوب')
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Surface(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          _expenseRow(
+                            c,
+                            icon: CupertinoIcons.house,
+                            label: 'الشاليه',
+                            value: propertyName,
+                            onTap: busy
+                                ? null
+                                : () => _expenseChoice(property: true),
+                          ),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(start: 43),
+                            child: Divider(),
+                          ),
+                          _expenseRow(
+                            c,
+                            icon: CupertinoIcons.square_grid_2x2,
+                            label: 'نوع المصروف',
+                            value: tr(c, category),
+                            onTap: busy
+                                ? null
+                                : () => _expenseChoice(property: false),
+                          ),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(start: 43),
+                            child: Divider(),
+                          ),
+                          _expenseRow(
+                            c,
+                            icon: CupertinoIcons.calendar,
+                            label: 'التاريخ',
+                            value: uiDate(c, dayKey(start)),
+                            onTap: busy ? null : () => pickDate(false),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: AppText(
+                            error!,
+                            style: TextStyle(
+                              color: c.palette.danger,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _formGroup(List<Widget> children) => Surface(
+    padding: EdgeInsets.zero,
+    child: Column(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14),
+              child: Divider(),
+            ),
+          children[i],
+        ],
+      ],
+    ),
+  );
+
+  Widget _groupedForm(BuildContext c, String title) {
+    final nameLabel = mode == 'property'
+        ? 'اسم الشاليه أو المزرعة'
+        : mode == 'booking'
+        ? (maintenance ? 'سبب الحجب' : 'اسم الضيف')
+        : 'اسم الموسم';
+    return Material(
+      color: c.palette.canvas,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
         child: SafeArea(
           top: false,
           child: Form(
             key: form,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: busy ? null : () => Navigator.pop(context),
-                      tooltip: 'إغلاق',
-                      icon: const Icon(CupertinoIcons.xmark, size: 18),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                if (mode != 'property') ...[
-                  DropdownButtonFormField<String>(
-                    initialValue: propertyId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'الشاليه'),
-                    items: data.properties
-                        .map(
-                          (p) => DropdownMenuItem(
-                            value: p.id,
-                            child: Text(
-                              p.name,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: busy
-                        ? null
-                        : (v) {
-                            setState(() => propertyId = v!);
-                            if (mode == 'booking' && !maintenance) loadQuote();
-                          },
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (mode == 'booking' && widget.booking == null) ...[
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'حجب فترة للصيانة',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                    value: maintenance,
-                    onChanged: busy
-                        ? null
-                        : (v) {
-                            setState(() => maintenance = v);
-                            if (!v) loadQuote();
-                          },
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                input(
-                  mode == 'property'
-                      ? 'اسم الشاليه أو المزرعة'
-                      : mode == 'booking'
-                      ? (maintenance ? 'سبب الحجب' : 'اسم الضيف')
-                      : mode == 'expense'
-                      ? 'وصف المصروف'
-                      : 'اسم الموسم',
-                  name,
-                ),
-                if (mode == 'property') ...[
-                  input('الولاية أو الموقع', location),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
                     children: [
+                      AppIconButton(
+                        onPressed: busy ? null : () => Navigator.pop(c),
+                        tooltip: 'إغلاق',
+                        icon: const Icon(CupertinoIcons.xmark, size: 17),
+                      ),
                       Expanded(
-                        child: input(
-                          'سعر الليلة (ر.ع)',
-                          weekday,
-                          currency: true,
+                        child: AppText(
+                          title,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: Theme.of(c).textTheme.titleMedium,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: input(
-                          'الجمعة والسبت (ر.ع)',
-                          weekend,
-                          currency: true,
-                        ),
+                      TextButton(
+                        onPressed: busy || quoting ? null : save,
+                        child: busy
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: AdaptiveProgress(),
+                              )
+                            : const AppText('حفظ'),
                       ),
                     ],
                   ),
-                  if (photo != null)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.memory(
-                        base64Decode(photo!),
-                        height: 130,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                      ),
-                    ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: busy ? null : pickPhoto,
-                    icon: const Icon(CupertinoIcons.photo, size: 18),
-                    label: Text(
-                      photo == null ? 'إضافة صورة للشاليه' : 'تغيير الصورة',
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                ],
-                if (mode == 'booking' && !maintenance)
-                  input(
-                    'رقم الهاتف (اختياري)',
-                    phone,
-                    required: false,
-                    keyboard: TextInputType.phone,
-                  ),
-                if (mode == 'expense') ...[
-                  DropdownButtonFormField<String>(
-                    initialValue: category,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'نوع المصروف'),
-                    items: expenseCategories
-                        .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                        .toList(),
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(() => category = v!),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (mode != 'property') ...[
-                  dates(),
-                  const SizedBox(height: 18),
-                ],
-                if (mode != 'property' && !maintenance)
-                  input(
-                    mode == 'season'
-                        ? 'سعر الليلة (ر.ع)'
-                        : mode == 'booking'
-                        ? 'قيمة الحجز كاملة (ر.ع)'
-                        : 'المبلغ (ر.ع)',
-                    amount,
-                    currency: true,
-                  ),
-                if (mode == 'season')
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 15),
-                    child: Text(
-                      'تاريخ النهاية غير مشمول. السعر الخاص يطبّق على الحجوزات الجديدة فقط.',
-                      style: TextStyle(fontSize: 12, color: muted),
-                    ),
-                  ),
-                if (mode == 'booking') ...[
-                  if (quoting)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
-                      child: LinearProgressIndicator(minHeight: 2),
-                    ),
-                  if (!maintenance)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 14),
-                      child: Text(
-                        'السعر مقترح حسب الليالي؛ يمكنك تعديله قبل الحفظ.',
-                        style: TextStyle(fontSize: 12, color: muted),
-                      ),
-                    ),
-                  input('ملاحظات (اختياري)', notes, required: false, lines: 2),
-                ],
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: Text(
-                      error!,
-                      style: const TextStyle(color: Color(0xffa44636)),
-                      semanticsLabel: 'خطأ: $error',
-                    ),
-                  ),
-                FilledButton.icon(
-                  onPressed: busy || quoting ? null : save,
-                  icon: busy
-                      ? const SizedBox(
-                          width: 17,
-                          height: 17,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(CupertinoIcons.check_mark, size: 17),
-                  label: Text(busy ? 'جاري الحفظ…' : 'حفظ'),
                 ),
-                const SizedBox(height: 8),
+                if (quoting) const LinearProgressIndicator(minHeight: 2),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (mode != 'property') ...[
+                            _formGroup([
+                              _expenseRow(
+                                c,
+                                icon: CupertinoIcons.house,
+                                label: 'الشاليه',
+                                value: data.propertyName(propertyId),
+                                onTap: busy
+                                    ? null
+                                    : () => _expenseChoice(property: true),
+                              ),
+                              if (mode == 'booking' && widget.booking == null)
+                                SwitchListTile.adaptive(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  dense: true,
+                                  title: const AppText(
+                                    'حجب فترة للصيانة',
+                                    style: TextStyle(fontSize: 14),
+                                  ),
+                                  value: maintenance,
+                                  onChanged: busy
+                                      ? null
+                                      : (value) {
+                                          setState(() => maintenance = value);
+                                          if (!value) loadQuote();
+                                        },
+                                ),
+                            ]),
+                            const SizedBox(height: 16),
+                          ],
+                          _formGroup([
+                            input(tr(c, nameLabel), name),
+                            if (mode == 'property')
+                              input(tr(c, 'الولاية أو الموقع'), location),
+                            if (mode == 'booking' && !maintenance)
+                              input(
+                                tr(c, 'رقم الهاتف (اختياري)'),
+                                phone,
+                                required: false,
+                                keyboard: TextInputType.phone,
+                              ),
+                          ]),
+                          const SizedBox(height: 16),
+                          if (mode == 'property') ...[
+                            _formGroup([
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: input(
+                                      tr(c, 'سعر الليلة (ر.ع)'),
+                                      weekday,
+                                      currency: true,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: input(
+                                      tr(c, 'الجمعة والسبت (ر.ع)'),
+                                      weekend,
+                                      currency: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            _formGroup([
+                              if (photo != null)
+                                Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.memory(
+                                      base64Decode(photo!),
+                                      height: 118,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                          const SizedBox.shrink(),
+                                    ),
+                                  ),
+                                ),
+                              _expenseRow(
+                                c,
+                                icon: CupertinoIcons.photo,
+                                label: photo == null
+                                    ? 'إضافة صورة للشاليه'
+                                    : 'تغيير الصورة',
+                                value: '',
+                                onTap: busy ? null : pickPhoto,
+                              ),
+                            ]),
+                          ] else ...[
+                            _formGroup([
+                              _expenseRow(
+                                c,
+                                icon: CupertinoIcons.calendar,
+                                label: mode == 'season'
+                                    ? 'بداية الموسم'
+                                    : 'الوصول',
+                                value: uiDate(c, dayKey(start)),
+                                onTap: busy ? null : () => pickDate(false),
+                              ),
+                              _expenseRow(
+                                c,
+                                icon: CupertinoIcons.calendar,
+                                label: mode == 'season'
+                                    ? 'نهاية الموسم'
+                                    : 'المغادرة',
+                                value: uiDate(c, dayKey(end)),
+                                onTap: busy ? null : () => pickDate(true),
+                              ),
+                            ]),
+                            const SizedBox(height: 16),
+                            if (!maintenance)
+                              _formGroup([
+                                input(
+                                  tr(
+                                    c,
+                                    mode == 'season'
+                                        ? 'سعر الليلة (ر.ع)'
+                                        : 'قيمة الحجز كاملة (ر.ع)',
+                                  ),
+                                  amount,
+                                  currency: true,
+                                ),
+                              ]),
+                            if (!maintenance) const SizedBox(height: 12),
+                            if (mode == 'booking' && !maintenance)
+                              AppText(
+                                'السعر مقترح حسب الليالي؛ يمكنك تعديله قبل الحفظ.',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: c.palette.muted,
+                                ),
+                              ),
+                            if (mode == 'season')
+                              AppText(
+                                'تاريخ النهاية غير مشمول. السعر الخاص يطبّق على الحجوزات الجديدة فقط.',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: c.palette.muted,
+                                ),
+                              ),
+                            if (mode == 'booking') ...[
+                              const SizedBox(height: 16),
+                              _formGroup([
+                                input(
+                                  tr(c, 'ملاحظات (اختياري)'),
+                                  notes,
+                                  required: false,
+                                  lines: 2,
+                                ),
+                              ]),
+                            ],
+                          ],
+                          if (error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: AppText(
+                                  error!,
+                                  style: TextStyle(
+                                    color: c.palette.danger,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (mode == 'expense') return _expenseForm(context);
+    final title = switch (mode) {
+      'property' =>
+        widget.property == null ? 'إضافة شاليه' : 'تعديل الشاليه والأسعار',
+      'booking' => widget.booking == null ? 'إضافة حجز' : 'تعديل الحجز',
+      _ => 'أسعار موسم خاص',
+    };
+    return _groupedForm(context, tr(context, title));
   }
 }

@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'models.dart';
-import 'demo.dart';
 
 class ApiException implements Exception {
   final String message, code;
@@ -20,8 +19,6 @@ abstract class SessionStore {
   Future<void> clear();
   Future<String?> readEndpoint() async => null;
   Future<void> writeEndpoint(String value) async {}
-  Future<String?> readDemo() async => null;
-  Future<void> writeDemo(String value) async {}
 }
 
 class SecureSessionStore implements SessionStore {
@@ -36,11 +33,6 @@ class SecureSessionStore implements SessionStore {
   @override
   Future<void> clear() => storage.delete(key: 'rawq_session');
   @override
-  Future<String?> readDemo() => storage.read(key: 'rawq_demo_data');
-  @override
-  Future<void> writeDemo(String value) =>
-      storage.write(key: 'rawq_demo_data', value: value);
-  @override
   Future<String?> readEndpoint() => storage.read(key: 'rawq_dev_endpoint');
   @override
   Future<void> writeEndpoint(String value) =>
@@ -52,21 +44,10 @@ class Api {
   final http.Client client;
   final SessionStore store;
   String? token;
-  late final DemoBackend demo;
-  bool get isDemo => token == 'rawq-demo-local-session';
   Api({required this.baseUrl, http.Client? client, SessionStore? store})
     : client = client ?? http.Client(),
-      store = store ?? SecureSessionStore() {
-    demo = DemoBackend(save: this.store.writeDemo);
-  }
+      store = store ?? SecureSessionStore();
   Future<Json> request(String path, {String method = 'GET', Json? body}) async {
-    if (isDemo) {
-      try {
-        return await demo.request(path, method: method, body: body);
-      } on DemoException catch (e) {
-        throw ApiException(e.message);
-      }
-    }
     final uri = Uri.parse('$baseUrl$path');
     if (kReleaseMode && uri.scheme != 'https') {
       throw ApiException('يحتاج إصدار التطبيق إلى اتصال HTTPS آمن');

@@ -1,1 +1,15 @@
-{"name":"rawq-api","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node src/server.mjs","test":"node --test test/*.test.mjs","check":"node --check src/app.mjs && node --check src/server.mjs"}}
+{
+  "name": "rawq-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check src/app.mjs && node --check src/server.mjs",
+    "test-account": "node scripts/create-test-account.mjs"
+  }
+}

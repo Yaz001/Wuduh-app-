@@ -36,7 +36,12 @@ class RawqController extends ChangeNotifier {
         if (endpoint != null && endpoint.isNotEmpty) api.baseUrl = endpoint;
       }
       api.token = await api.store.read();
-      if (api.isDemo) await api.demo.open(await api.store.readDemo());
+      // A legacy local sandbox token is not a real backend session.
+      // Leave its old local snapshot untouched; never upload it as real account data.
+      if (api.token == 'rawq-demo-local-session') {
+        api.token = null;
+        await api.store.clear();
+      }
       if (signedIn) await refresh();
     } catch (_) {
       error = 'تعذر فتح الجلسة المحفوظة. حاول مجدداً';
@@ -52,13 +57,6 @@ class RawqController extends ChangeNotifier {
     required String email,
     required String password,
   }) async {
-    if (email.toLowerCase() == 'demo@rawq.app') {
-      if (password != 'RawqDemo123') {
-        throw ApiException('كلمة مرور التجربة: RawqDemo123');
-      }
-      await enterDemo();
-      return;
-    }
     final result = await api.request(
       '/auth/${register ? 'register' : 'login'}',
       method: 'POST',
@@ -68,18 +66,6 @@ class RawqController extends ChangeNotifier {
     await api.store.write(token);
     api.token = token;
     user = Json.from(result['user']);
-    _generation++;
-    await refresh();
-    notifyListeners();
-  }
-
-  Future<void> enterDemo() async {
-    if (api.token != null && !api.isDemo) {
-      throw ApiException('سجّل الخروج من حسابك أولاً لفتح التجربة');
-    }
-    await api.demo.open(await api.store.readDemo());
-    await api.store.write('rawq-demo-local-session');
-    api.token = 'rawq-demo-local-session';
     _generation++;
     await refresh();
     notifyListeners();

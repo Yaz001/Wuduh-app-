@@ -1,8 +1,10 @@
 import 'dart:typed_data';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../controller.dart';
 import '../models.dart';
 import '../ui.dart';
@@ -17,85 +19,84 @@ class BookingTile extends StatelessWidget {
     final b = booking;
     final upcoming = b.start.compareTo(data.today) > 0;
     final finished = b.end.compareTo(data.today) <= 0;
-    return InkWell(
+    return PressInkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => bookingDetails(c, data, b),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
             Container(
               width: 45,
-              padding: const EdgeInsets.symmetric(vertical: 7),
+              padding: EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xfff2f5ed),
+                color: c.palette.softGreen,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
-                  Text(
+                  AppText(
                     '${DateTime.parse(b.start).day}',
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w500),
                   ),
-                  Text(
-                    DateFormat('MMM', 'ar').format(DateTime.parse(b.start)),
-                    style: const TextStyle(fontSize: 10, color: muted),
+                  AppText(
+                    DateFormat(
+                      'MMM',
+                      language(c),
+                    ).format(DateTime.parse(b.start)),
+                    style: TextStyle(fontSize: 10, color: c.palette.muted),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 11),
+            SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     data.propertyName(b.propertyId),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    translate: false,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
-                  const SizedBox(height: 3),
-                  Text(
+                  SizedBox(height: 3),
+                  AppText(
                     b.guest,
-                    style: const TextStyle(fontSize: 12, color: muted),
+                    translate: false,
+                    style: TextStyle(fontSize: 12, color: c.palette.muted),
                   ),
-                  Text(
-                    '${displayDate(b.start)} — ${displayDate(b.end)}',
-                    style: const TextStyle(fontSize: 10, color: muted),
+                  AppText(
+                    '${uiDate(c, b.start)} — ${uiDate(c, b.end)}',
+                    style: TextStyle(fontSize: 10, color: c.palette.muted),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (!b.maintenance) MoneyText(b.amount, size: 16),
-                const SizedBox(height: 4),
-                Text(
+                SizedBox(height: 4),
+                AppText(
                   !b.active
-                      ? 'ملغى'
+                      ? tr(c, 'ملغى')
                       : b.maintenance
-                      ? 'صيانة'
+                      ? tr(c, 'صيانة')
                       : finished
-                      ? 'إقامة منتهية'
+                      ? tr(c, 'إقامة منتهية')
                       : upcoming
-                      ? 'حجز قادم'
-                      : 'ضيف اليوم',
+                      ? tr(c, 'حجز قادم')
+                      : tr(c, 'ضيف اليوم'),
                   style: TextStyle(
                     fontSize: 10,
-                    color: !b.active ? muted : green,
+                    color: !b.active ? c.palette.muted : c.palette.green,
                   ),
                 ),
               ],
             ),
-            const SizedBox(width: 5),
-            const Icon(CupertinoIcons.chevron_back, size: 13, color: muted),
+            SizedBox(width: 5),
+            Icon(nextIcon(c), size: 13, color: c.palette.muted),
           ],
         ),
       ),
@@ -108,68 +109,79 @@ Future<void> bookingDetails(
   RawqController data,
   Booking booking,
 ) async {
-  await showModalBottomSheet<void>(
+  await showRawqSheet<void>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
     sheetAnimationStyle: AnimationStyle(duration: motion(context, 220)),
     builder: (c) => SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
+      padding: EdgeInsets.fromLTRB(22, 0, 22, 24),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              booking.maintenance ? 'فترة صيانة' : 'تفاصيل الحجز',
+            AppText(
+              booking.maintenance ? tr(c, 'فترة صيانة') : tr(c, 'تفاصيل الحجز'),
               style: Theme.of(c).textTheme.titleLarge,
             ),
-            const SizedBox(height: 8),
-            Text(
+            SizedBox(height: 8),
+            AppText(
               data.propertyName(booking.propertyId),
-              style: const TextStyle(color: muted),
+              style: TextStyle(color: c.palette.muted),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Surface(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(booking.guest, style: Theme.of(c).textTheme.titleMedium),
-                  const SizedBox(height: 14),
-                  Text('الوصول: ${displayDate(booking.start)}'),
-                  Text('المغادرة: ${displayDate(booking.end)}'),
+                  AppText(
+                    booking.guest,
+                    translate: false,
+                    style: Theme.of(c).textTheme.titleMedium,
+                  ),
+                  SizedBox(height: 14),
+                  AppText('الوصول: ${uiDate(c, booking.start)}'),
+                  AppText('المغادرة: ${uiDate(c, booking.end)}'),
                   if (booking.phone.isNotEmpty)
-                    Text('الهاتف: ${booking.phone}'),
+                    AppText('الهاتف: ${booking.phone}'),
                   if (!booking.maintenance) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     MoneyText(booking.amount),
                   ],
                   if (booking.notes.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(booking.notes, style: const TextStyle(color: muted)),
+                    SizedBox(height: 12),
+                    AppText(
+                      booking.notes,
+                      translate: false,
+                      style: TextStyle(color: c.palette.muted),
+                    ),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             if (booking.active) ...[
               FilledButton.icon(
                 onPressed: () {
                   Navigator.pop(c);
                   editor(context, data, 'booking', booking: booking);
                 },
-                icon: const Icon(CupertinoIcons.pencil, size: 17),
-                label: const Text('تعديل الحجز'),
+                icon: Icon(CupertinoIcons.pencil, size: 17),
+                label: AppText(tr(c, 'تعديل الحجز')),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               TextButton(
                 onPressed: () async {
                   final approved = await confirm(
                     c,
-                    'إلغاء هذا الحجز؟',
-                    'ستصبح الفترة متاحة مجدداً. يُحتفظ بالحجز الملغى في السجل.',
-                    action: 'إلغاء الحجز',
+                    tr(c, 'إلغاء هذا الحجز؟'),
+                    tr(
+                      c,
+                      'ستصبح الفترة متاحة مجدداً. يُحتفظ بالحجز الملغى في السجل.',
+                    ),
+                    action: tr(c, 'إلغاء الحجز'),
                   );
                   if (!approved || !c.mounted) return;
                   try {
@@ -181,20 +193,26 @@ Future<void> bookingDetails(
                     if (c.mounted) {
                       Navigator.pop(c);
                       if (context.mounted) {
-                        success(context, 'أُلغي الحجز وأصبحت الفترة متاحة');
+                        success(
+                          context,
+                          tr(c, 'أُلغي الحجز وأصبحت الفترة متاحة'),
+                        );
                       }
                     }
                   } catch (e) {
                     if (c.mounted) showError(c, e);
                   }
                 },
-                child: const Text(
-                  'إلغاء الحجز',
-                  style: TextStyle(color: Color(0xffa45f4b)),
+                child: AppText(
+                  tr(c, 'إلغاء الحجز'),
+                  style: TextStyle(color: c.palette.danger),
                 ),
               ),
             ] else
-              const Text('هذا الحجز ملغى', style: TextStyle(color: muted)),
+              AppText(
+                tr(c, 'هذا الحجز ملغى'),
+                style: TextStyle(color: c.palette.muted),
+              ),
           ],
         ),
       ),
@@ -208,33 +226,34 @@ class SummaryGrid extends StatelessWidget {
   const SummaryGrid(this.report, {super.key, this.fitted = false});
   @override
   Widget build(BuildContext context) {
+    final c = context;
     final r = report;
     final entries = [
       (
-        'الإيراد المنفّذ',
+        tr(c, 'الإيراد المنفّذ'),
         r?.value('revenue_baisa') ?? 0,
-        'حسب شهر المغادرة',
+        tr(c, 'حسب شهر المغادرة'),
         CupertinoIcons.creditcard,
         false,
       ),
       (
-        'حجوزات الشهر',
+        tr(c, 'حجوزات الشهر'),
         r?.value('bookings') ?? 0,
         'قادم: ${money(r?.value('expected_baisa') ?? 0)} ر.ع',
         CupertinoIcons.calendar,
         false,
       ),
       (
-        'المصاريف',
+        tr(c, 'المصاريف'),
         r?.value('expenses_baisa') ?? 0,
-        'المصاريف المسجّلة',
+        tr(c, 'المصاريف المسجّلة'),
         CupertinoIcons.chart_bar,
         false,
       ),
       (
-        'الفائض التشغيلي',
+        tr(c, 'الفائض التشغيلي'),
         r?.value('profit_baisa') ?? 0,
-        'الإيراد − المصاريف',
+        tr(c, 'الإيراد − المصاريف'),
         CupertinoIcons.leaf_arrow_circlepath,
         true,
       ),
@@ -242,54 +261,63 @@ class SummaryGrid extends StatelessWidget {
     if (fitted) {
       Widget tile(int i) {
         final e = entries[i];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: e.$5 ? const Color(0xffedf3e9) : Colors.white,
-            border: Border.all(color: line),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+        return LayoutBuilder(
+          builder: (c, bounds) {
+            final tight = bounds.maxHeight < 140;
+            return Container(
+              padding: EdgeInsets.all(tight ? 9 : 14),
+              decoration: BoxDecoration(
+                color: e.$5 ? c.palette.softGreen : c.palette.surface,
+                border: Border.all(color: c.palette.line),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppText(
+                          e.$1,
+                          maxLines: tight ? 1 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: c.palette.muted,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(e.$4, size: 17, color: c.palette.green),
+                    ],
+                  ),
                   Expanded(
-                    child: Text(
-                      e.$1,
-                      maxLines: 2,
-                      style: const TextStyle(fontSize: 11, color: muted),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: e.$1 == tr(c, 'حجوزات الشهر')
+                            ? AppText(
+                                '${e.$2}',
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              )
+                            : MoneyText(e.$2, size: 25),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(e.$4, size: 17, color: const Color(0xff7a8d6f)),
+                  AppText(
+                    e.$3,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, color: c.palette.muted),
+                  ),
                 ],
               ),
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: e.$1 == 'حجوزات الشهر'
-                        ? Text(
-                            '${e.$2}',
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          )
-                        : MoneyText(e.$2, size: 25),
-                  ),
-                ),
-              ),
-              Text(
-                e.$3,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: muted),
-              ),
-            ],
-          ),
+            );
+          },
         );
       }
 
@@ -300,18 +328,18 @@ class SummaryGrid extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: tile(0)),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(child: tile(1)),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: tile(2)),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(child: tile(3)),
               ],
             ),
@@ -329,10 +357,10 @@ class SummaryGrid extends StatelessWidget {
               .map(
                 (e) => Container(
                   width: width,
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: e.$5 ? const Color(0xffedf3e9) : Colors.white,
-                    border: Border.all(color: line),
+                    color: e.$5 ? c.palette.softGreen : c.palette.surface,
+                    border: Border.all(color: c.palette.line),
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Column(
@@ -341,32 +369,32 @@ class SummaryGrid extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               e.$1,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: muted,
+                                color: c.palette.muted,
                               ),
                             ),
                           ),
-                          Icon(e.$4, size: 17, color: const Color(0xff7a8d6f)),
+                          Icon(e.$4, size: 17, color: c.palette.green),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      if (e.$1 == 'حجوزات الشهر')
-                        Text(
+                      SizedBox(height: 10),
+                      if (e.$1 == tr(c, 'حجوزات الشهر'))
+                        AppText(
                           '${e.$2}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w500,
                           ),
                         )
                       else
                         MoneyText(e.$2, size: 25),
-                      const SizedBox(height: 4),
-                      Text(
+                      SizedBox(height: 4),
+                      AppText(
                         e.$3,
-                        style: const TextStyle(fontSize: 10, color: muted),
+                        style: TextStyle(fontSize: 10, color: c.palette.muted),
                       ),
                     ],
                   ),
@@ -403,18 +431,18 @@ class HomePage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreenHeader(
-          'صباح الراحة',
-          'كل تفاصيل شاليهاتك، بكل هدوء.',
-          action: 'إضافة حجز',
+          tr(c, 'صباح الراحة'),
+          tr(c, 'كل تفاصيل شاليهاتك، بكل هدوء.'),
+          action: tr(c, 'إضافة حجز'),
           onAction: () => editor(c, data, 'booking'),
         ),
         if (data.properties.isEmpty)
           Surface(
             child: EmptyState(
               icon: CupertinoIcons.house,
-              title: 'نبدأ بشاليهك الأول؟',
-              description: 'أضف اسمه وأسعاره، ثم سجّل أول حجز.',
-              action: 'إضافة شاليه',
+              title: tr(c, 'نبدأ بشاليهك الأول؟'),
+              description: tr(c, 'أضف اسمه وأسعاره، ثم سجّل أول حجز.'),
+              action: tr(c, 'إضافة شاليه'),
               onAction: () => editor(c, data, 'property'),
             ),
           )
@@ -423,58 +451,58 @@ class HomePage extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
             child: Stack(
               children: [
-                Image.asset(
-                  'assets/images/chalet.jpg',
-                  height: 168,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/chalet.jpg',
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.centerRight,
-                        end: Alignment.centerLeft,
+                        begin: AlignmentDirectional.centerStart,
+                        end: AlignmentDirectional.centerEnd,
                         colors: [
-                          green.withValues(alpha: .96),
-                          green.withValues(alpha: .25),
+                          const Color(0xff173f30).withValues(alpha: .96),
+                          const Color(0xff173f30).withValues(alpha: .76),
                         ],
                       ),
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         arrivals > 0
                             ? 'عندك $arrivals وصول اليوم'
-                            : 'يومك مرتب.',
-                        style: const TextStyle(
+                            : tr(c, 'يومك مرتب.'),
+                        style: TextStyle(
                           fontSize: 22,
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 5),
-                      Text(
+                      SizedBox(height: 5),
+                      AppText(
                         'حجوزاتك القادمة: ${upcoming.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Color(0xffe0e9dc),
                           fontSize: 12,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       FilledButton(
                         onPressed: showBookings,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xfff5f5e9),
-                          foregroundColor: ink,
-                          minimumSize: const Size(0, 36),
+                          backgroundColor: Color(0xfff5f5e9),
+                          foregroundColor: const Color(0xff18392e),
+                          minimumSize: Size(0, 36),
                         ),
-                        child: const Text('شاهد جدول الحجوزات'),
+                        child: AppText(tr(c, 'شاهد جدول الحجوزات')),
                       ),
                     ],
                   ),
@@ -482,10 +510,10 @@ class HomePage extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           if (data.report?.month == monthKey(DateTime.parse(data.today)))
             SummaryGrid(data.report),
-          const SizedBox(height: 22),
+          SizedBox(height: 22),
           Surface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -493,42 +521,45 @@ class HomePage extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        'الحجوزات القادمة',
+                      child: AppText(
+                        tr(c, 'الحجوزات القادمة'),
                         style: Theme.of(c).textTheme.titleLarge,
                       ),
                     ),
                     TextButton(
                       onPressed: showBookings,
-                      child: const Text('الكل'),
+                      child: AppText(tr(c, 'الكل')),
                     ),
                   ],
                 ),
                 if (upcoming.isEmpty)
-                  const EmptyState(
-                    title: 'ما عندك حجوزات قادمة',
-                    description: 'أضف الحجز عندما يصلك عبر اتصال أو واتساب.',
+                  EmptyState(
+                    title: tr(c, 'ما عندك حجوزات قادمة'),
+                    description: tr(
+                      c,
+                      'أضف الحجز عندما يصلك عبر اتصال أو واتساب.',
+                    ),
                   )
                 else
                   ...upcoming.take(4).map((b) => BookingTile(data, b)),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Surface(
             child: Column(
               children: [
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        'شاليهاتك',
+                      child: AppText(
+                        tr(c, 'شاليهاتك'),
                         style: Theme.of(c).textTheme.titleLarge,
                       ),
                     ),
                     TextButton(
                       onPressed: showProperties,
-                      child: const Text('إدارة'),
+                      child: AppText(tr(c, 'إدارة')),
                     ),
                   ],
                 ),
@@ -545,18 +576,18 @@ class HomePage extends StatelessWidget {
                             child: PropertyPhoto(p, height: 56),
                           ),
                         ),
-                        title: Text(
+                        title: AppText(
                           p.name,
-                          style: const TextStyle(fontSize: 14),
+                          translate: false,
+                          style: TextStyle(fontSize: 14),
                         ),
-                        subtitle: Text(
-                          '${p.location} · من ${money(p.weekday)} ر.ع',
-                          style: const TextStyle(fontSize: 11),
+                        subtitle: AppText(
+                          language(c) == 'en'
+                              ? '${p.location} · from ${money(p.weekday)} OMR'
+                              : '${p.location} · من ${money(p.weekday)} ر.ع',
+                          style: TextStyle(fontSize: 11),
                         ),
-                        trailing: const Icon(
-                          CupertinoIcons.chevron_back,
-                          size: 14,
-                        ),
+                        trailing: Icon(CupertinoIcons.chevron_back, size: 14),
                         onTap: () => editor(c, data, 'property', property: p),
                       ),
                     ),
@@ -579,6 +610,7 @@ class CalendarPage extends StatefulWidget {
 class _CalendarPageState extends State<CalendarPage> {
   late DateTime month;
   String filter = 'all';
+  String query = '';
   RawqController get data => widget.data;
   @override
   void initState() {
@@ -597,24 +629,24 @@ class _CalendarPageState extends State<CalendarPage> {
                   b.covers(key) && (filter == 'all' || b.propertyId == filter),
             )
             .toList();
-    showModalBottomSheet<void>(
+    showRawqSheet<void>(
       context: context,
       useSafeArea: true,
       isScrollControlled: true,
       builder: (c) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: SafeArea(
           top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(displayDate(key), style: Theme.of(c).textTheme.titleLarge),
-              const SizedBox(height: 12),
+              AppText(uiDate(c, key), style: Theme.of(c).textTheme.titleLarge),
+              SizedBox(height: 12),
               if (bs.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(20),
-                  child: Text('هذا اليوم متاح.'),
+                  child: AppText(tr(c, 'هذا اليوم متاح.')),
                 )
               else
                 ...bs.map((b) => BookingTile(data, b)),
@@ -631,8 +663,8 @@ class _CalendarPageState extends State<CalendarPage> {
                         .firstOrNull,
                   );
                 },
-                icon: const Icon(CupertinoIcons.add, size: 17),
-                label: const Text('إضافة حجز لهذا اليوم'),
+                icon: Icon(CupertinoIcons.add, size: 17),
+                label: AppText(tr(c, 'إضافة حجز لهذا اليوم')),
               ),
             ],
           ),
@@ -653,84 +685,103 @@ class _CalendarPageState extends State<CalendarPage> {
           (b) =>
               b.active &&
               (filter == 'all' || b.propertyId == filter) &&
-              b.start.substring(0, 7) == monthKey(month),
+              b.start.substring(0, 7) == monthKey(month) &&
+              (query.isEmpty ||
+                  '${b.guest} ${b.phone} ${data.propertyName(b.propertyId)}'
+                      .toLowerCase()
+                      .contains(query.toLowerCase())),
         )
         .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreenHeader(
-          'الحجوزات',
-          'المتاح والمحجوز، بنظرة واحدة.',
-          action: 'إضافة حجز',
+          tr(c, 'الحجوزات'),
+          tr(c, 'المتاح والمحجوز، بنظرة واحدة.'),
+          action: tr(c, 'إضافة حجز'),
           onAction: () => editor(c, data, 'booking'),
         ),
         Surface(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           child: Column(
             children: [
               Row(
                 children: [
-                  IconButton(
+                  AppIconButton(
                     onPressed: () => changeMonth(-1),
-                    tooltip: 'الشهر السابق',
-                    icon: const Icon(CupertinoIcons.chevron_forward, size: 17),
+                    tooltip: tr(c, 'الشهر السابق'),
+                    icon: Icon(previousIcon(c), size: 17),
                   ),
                   Expanded(
-                    child: Text(
-                      DateFormat('MMMM yyyy', 'ar').format(month),
+                    child: AppText(
+                      DateFormat('MMMM yyyy', language(c)).format(month),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
-                  IconButton(
+                  AppIconButton(
                     onPressed: () => changeMonth(1),
-                    tooltip: 'الشهر التالي',
-                    icon: const Icon(CupertinoIcons.chevron_back, size: 17),
+                    tooltip: tr(c, 'الشهر التالي'),
+                    icon: Icon(nextIcon(c), size: 17),
                   ),
                 ],
               ),
-              const SizedBox(height: 7),
-              DropdownButtonFormField<String>(
+              SizedBox(height: 7),
+              AppSelect<String>(
                 initialValue: filter,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'عرض الشاليه'),
+                decoration: InputDecoration(labelText: tr(c, 'عرض الشاليه')),
                 items: [
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: 'all',
-                    child: Text('كل الشاليهات'),
+                    child: AppText(tr(c, 'كل الشاليهات')),
                   ),
                   ...data.properties.map(
-                    (p) => DropdownMenuItem(value: p.id, child: Text(p.name)),
+                    (p) => DropdownMenuItem(
+                      value: p.id,
+                      child: AppText(p.name, translate: false),
+                    ),
                   ),
                 ],
                 onChanged: (v) => setState(() => filter = v!),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               Row(
-                children: ['س', 'أ', 'إ', 'ث', 'أ', 'خ', 'ج']
-                    .map(
-                      (d) => Expanded(
-                        child: Text(
-                          d,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 11, color: muted),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                children:
+                    [
+                          tr(c, 'س'),
+                          tr(c, 'أ'),
+                          tr(c, 'إ'),
+                          tr(c, 'ث'),
+                          tr(c, 'أ'),
+                          tr(c, 'خ'),
+                          tr(c, 'ج'),
+                        ]
+                        .map(
+                          (d) => Expanded(
+                            child: AppText(
+                              d,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: c.palette.muted,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               AnimatedSwitcher(
                 duration: motion(c),
                 child: GridView.builder(
                   key: ValueKey('${monthKey(month)}-$filter'),
                   shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  physics: NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 7,
                     crossAxisSpacing: 4,
                     mainAxisSpacing: 5,
@@ -738,7 +789,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   ),
                   itemCount: offset + count,
                   itemBuilder: (c, index) {
-                    if (index < offset) return const SizedBox.shrink();
+                    if (index < offset) return SizedBox.shrink();
                     final day = index - offset + 1,
                         date = DateTime(month.year, month.month, day),
                         key = dayKey(date),
@@ -751,25 +802,27 @@ class _CalendarPageState extends State<CalendarPage> {
                             .toList(),
                         isToday = key == data.today;
                     return Semantics(
-                      label: '${displayDate(key)}، ${bs.length} حجوزات',
+                      label: '${uiDate(c, key)}، ${bs.length} حجوزات',
                       button: true,
-                      child: InkWell(
+                      child: PressInkWell(
                         onTap: () => dayDetails(date),
                         borderRadius: BorderRadius.circular(9),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: isToday ? softGreen : canvas,
+                            color: isToday
+                                ? c.palette.softGreen
+                                : c.palette.canvas,
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: isToday ? green : line,
+                              color: isToday ? c.palette.green : c.palette.line,
                               width: isToday ? 1.5 : 1,
                             ),
                           ),
-                          padding: const EdgeInsets.all(3),
+                          padding: EdgeInsets.all(3),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
+                              AppText(
                                 '$day',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -779,14 +832,14 @@ class _CalendarPageState extends State<CalendarPage> {
                                 ),
                               ),
                               if (bs.isNotEmpty) ...[
-                                const SizedBox(height: 4),
+                                SizedBox(height: 4),
                                 Container(
                                   width: 20,
                                   height: 4,
                                   decoration: BoxDecoration(
                                     color: bs.every((b) => b.maintenance)
-                                        ? const Color(0xffb99862)
-                                        : green.withValues(alpha: .5),
+                                        ? Color(0xffb99862)
+                                        : c.palette.green.withValues(alpha: .5),
                                     borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),
@@ -799,27 +852,36 @@ class _CalendarPageState extends State<CalendarPage> {
                   },
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'اضغط على يوم لعرض حجوزاته أو إضافة حجز.',
-                style: TextStyle(fontSize: 11, color: muted),
+              SizedBox(height: 12),
+              AppText(
+                tr(c, 'اضغط على يوم لعرض حجوزاته أو إضافة حجز.'),
+                style: TextStyle(fontSize: 11, color: c.palette.muted),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        SizedBox(height: 20),
+        CupertinoSearchTextField(
+          placeholder: tr(c, 'بحث في الحجوزات'),
+          backgroundColor: c.palette.surface,
+          borderRadius: BorderRadius.circular(14),
+          padding: const EdgeInsets.all(14),
+          style: TextStyle(color: c.palette.ink, fontSize: 14),
+          onChanged: (value) => setState(() => query = value.trim()),
+        ),
+        const SizedBox(height: 14),
         Surface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'حجوزات ${DateFormat('MMMM', 'ar').format(month)}',
+              AppText(
+                'حجوزات ${DateFormat('MMMM', language(c)).format(month)}',
                 style: Theme.of(c).textTheme.titleLarge,
               ),
               if (visible.isEmpty)
-                const EmptyState(
-                  title: 'لا توجد حجوزات لهذا الشهر',
-                  description: 'تنقّل بين الأشهر أو أضف حجزاً جديداً.',
+                EmptyState(
+                  title: tr(c, 'لا توجد حجوزات لهذا الشهر'),
+                  description: tr(c, 'تنقّل بين الأشهر أو أضف حجزاً جديداً.'),
                 )
               else
                 ...visible.map((b) => BookingTile(data, b)),
@@ -840,6 +902,118 @@ class PropertiesPage extends StatefulWidget {
 
 class _PropertiesPageState extends State<PropertiesPage> {
   int index = 0;
+  Widget _menu(
+    BuildContext c,
+    RawqController data,
+    Property p,
+  ) => AppMenu<String>(
+    tooltip: tr(c, 'خيارات الشاليه'),
+    onSelected: (v) async {
+      if (v == 'season') {
+        editor(c, data, 'season', property: p);
+      } else if (v == 'rules') {
+        showRules(c, data, p);
+      } else {
+        if (await confirm(
+              c,
+              tr(c, 'حذف الشاليه؟'),
+              tr(c, 'يمكن حذف شاليه بلا حجوزات أو مصاريف فقط.'),
+              action: tr(c, 'حذف'),
+            ) &&
+            c.mounted) {
+          try {
+            await data.mutate('/properties/${p.id}', method: 'DELETE');
+            if (c.mounted) {
+              success(c, tr(c, 'تم حذف الشاليه'));
+            }
+          } catch (e) {
+            if (c.mounted) showError(c, e);
+          }
+        }
+      }
+    },
+    itemBuilder: (_) => [
+      PopupMenuItem(value: 'season', child: AppText(tr(c, 'إضافة سعر موسمي'))),
+      PopupMenuItem(value: 'rules', child: AppText(tr(c, 'المواسم المسجّلة'))),
+      PopupMenuItem(value: 'delete', child: AppText(tr(c, 'حذف الشاليه'))),
+    ],
+  );
+  Widget _compactCard(BuildContext c, RawqController data, Property p) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  p.name,
+                  translate: false,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(c).textTheme.titleMedium,
+                ),
+              ),
+              AppIconButton(
+                tooltip: 'تعديل الشاليه والأسعار',
+                onPressed: () => editor(c, data, 'property', property: p),
+                icon: const Icon(CupertinoIcons.pencil, size: 18),
+              ),
+              _menu(c, data, p),
+            ],
+          ),
+          AppText(
+            p.location,
+            translate: false,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: c.palette.muted),
+          ),
+          Expanded(
+            child: Row(
+              children: [
+                for (final rate in [
+                  ('أيام الأسبوع', p.weekday),
+                  ('الجمعة والسبت', p.weekend),
+                ])
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppText(
+                            rate.$1,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: c.palette.muted,
+                            ),
+                          ),
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: MoneyText(rate.$2, size: 20),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          FilledButton.icon(
+            onPressed: () => editor(c, data, 'booking', property: p),
+            icon: const Icon(CupertinoIcons.add, size: 16),
+            label: const AppText('إضافة حجز'),
+          ),
+        ],
+      );
   @override
   Widget build(BuildContext c) {
     final data = widget.data;
@@ -848,6 +1022,7 @@ class _PropertiesPageState extends State<PropertiesPage> {
     final p = count == 0 ? null : data.properties[index];
     return LayoutBuilder(
       builder: (c, bounds) {
+        final compact = bounds.maxHeight < 440;
         final showPhoto =
             bounds.maxHeight > 510 && MediaQuery.textScalerOf(c).scale(1) < 1.5;
         return Column(
@@ -856,151 +1031,121 @@ class _PropertiesPageState extends State<PropertiesPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'شاليهاتي',
+                  child: AppText(
+                    tr(c, 'شاليهاتي'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(c).textTheme.headlineMedium,
                   ),
                 ),
-                IconButton(
+                AppIconButton(
                   onPressed: data.loading ? null : data.refresh,
-                  tooltip: 'تحديث',
-                  icon: const Icon(CupertinoIcons.refresh, size: 20),
+                  tooltip: tr(c, 'تحديث'),
+                  icon: Icon(CupertinoIcons.refresh, size: 20),
                 ),
                 TextButton.icon(
                   onPressed: () => editor(c, data, 'property'),
-                  icon: const Icon(CupertinoIcons.add, size: 17),
-                  label: const Text('إضافة'),
+                  icon: Icon(CupertinoIcons.add, size: 17),
+                  label: AppText(tr(c, 'إضافة')),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             if (p == null)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: EmptyState(
                     icon: CupertinoIcons.house,
-                    title: 'أضف أول شاليه',
-                    description: 'ابدأ من زر إضافة شاليه بالأعلى.',
+                    title: tr(c, 'أضف أول شاليه'),
+                    description: tr(c, 'ابدأ من زر إضافة شاليه بالأعلى.'),
                   ),
                 ),
               )
             else ...[
               Expanded(
                 child: Surface(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (showPhoto)
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: PropertyPhoto(p, height: double.infinity),
-                          ),
-                        ),
-                      if (showPhoto) const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              p.name,
+                  padding: EdgeInsets.all(compact ? 8 : 16),
+                  child: compact
+                      ? _compactCard(c, data, p)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (showPhoto)
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: PropertyPhoto(
+                                    p,
+                                    height: double.infinity,
+                                  ),
+                                ),
+                              ),
+                            if (showPhoto) SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppText(
+                                    p.name,
+                                    translate: false,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(c).textTheme.titleLarge,
+                                  ),
+                                ),
+                                _menu(c, data, p),
+                              ],
+                            ),
+                            AppText(
+                              p.location,
+                              translate: false,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(c).textTheme.titleLarge,
+                              style: TextStyle(color: c.palette.muted),
                             ),
-                          ),
-                          PopupMenuButton<String>(
-                            tooltip: 'خيارات الشاليه',
-                            onSelected: (v) async {
-                              if (v == 'season') {
-                                editor(c, data, 'season', property: p);
-                              } else if (v == 'rules') {
-                                showRules(c, data, p);
-                              } else {
-                                if (await confirm(
-                                      c,
-                                      'حذف الشاليه؟',
-                                      'يمكن حذف شاليه بلا حجوزات أو مصاريف فقط.',
-                                      action: 'حذف',
-                                    ) &&
-                                    c.mounted) {
-                                  try {
-                                    await data.mutate(
-                                      '/properties/${p.id}',
-                                      method: 'DELETE',
-                                    );
-                                    if (c.mounted) {
-                                      success(c, 'تم حذف الشاليه');
-                                    }
-                                  } catch (e) {
-                                    if (c.mounted) showError(c, e);
-                                  }
-                                }
-                              }
-                            },
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(
-                                value: 'season',
-                                child: Text('إضافة سعر موسمي'),
+                            SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _PropertyPrice(
+                                    tr(c, 'أيام الأسبوع'),
+                                    p.weekday,
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                                Expanded(
+                                  child: _PropertyPrice(
+                                    tr(c, 'الجمعة والسبت'),
+                                    p.weekend,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (!showPhoto) Spacer(),
+                            SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  editor(c, data, 'property', property: p),
+                              icon: Icon(CupertinoIcons.pencil, size: 16),
+                              label: AppText(
+                                tr(c, 'تعديل وأسعار'),
+                                style: TextStyle(fontSize: 13),
                               ),
-                              PopupMenuItem(
-                                value: 'rules',
-                                child: Text('المواسم المسجّلة'),
-                              ),
-                              PopupMenuItem(
-                                value: 'delete',
-                                child: Text('حذف الشاليه'),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Text(
-                        p.location,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: muted),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _PropertyPrice('أيام الأسبوع', p.weekday),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _PropertyPrice('الجمعة والسبت', p.weekend),
-                          ),
-                        ],
-                      ),
-                      if (!showPhoto) const Spacer(),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            editor(c, data, 'property', property: p),
-                        icon: const Icon(CupertinoIcons.pencil, size: 16),
-                        label: const Text(
-                          'تعديل وأسعار',
-                          style: TextStyle(fontSize: 13),
+                            ),
+                            SizedBox(height: 6),
+                            FilledButton.icon(
+                              onPressed: () =>
+                                  editor(c, data, 'booking', property: p),
+                              icon: Icon(CupertinoIcons.add, size: 17),
+                              label: AppText(tr(c, 'إضافة حجز')),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      FilledButton.icon(
-                        onPressed: () =>
-                            editor(c, data, 'booking', property: p),
-                        icon: const Icon(CupertinoIcons.add, size: 17),
-                        label: const Text('إضافة حجز'),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               _PageStepper(
                 index: index,
                 count: count,
-                label: 'شاليه',
+                label: tr(c, 'شاليه'),
                 onChanged: (v) => setState(() => index = v),
               ),
             ],
@@ -1019,13 +1164,13 @@ class _PropertyPrice extends StatelessWidget {
   Widget build(BuildContext c) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      AppText(
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: muted),
+        style: TextStyle(fontSize: 12, color: c.palette.muted),
       ),
-      const SizedBox(height: 4),
+      SizedBox(height: 4),
       MoneyText(amount, size: 21),
     ],
   );
@@ -1045,26 +1190,33 @@ class _PageStepper extends StatelessWidget {
   Widget build(BuildContext c) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      IconButton(
+      AppIconButton(
         tooltip: '$label السابق',
         onPressed: index > 0 ? () => onChanged(index - 1) : null,
-        icon: const Icon(CupertinoIcons.chevron_forward, size: 18),
+        icon: Icon(previousIcon(c), size: 18),
       ),
-      Text(
-        '$label ${index + 1} من $count',
-        style: const TextStyle(fontSize: 13, color: muted),
+      Expanded(
+        child: AppText(
+          language(c) == 'en'
+              ? 'Property ${index + 1} of $count'
+              : '$label ${index + 1} من $count',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 13, color: c.palette.muted),
+        ),
       ),
-      IconButton(
+      AppIconButton(
         tooltip: '$label التالي',
         onPressed: index + 1 < count ? () => onChanged(index + 1) : null,
-        icon: const Icon(CupertinoIcons.chevron_back, size: 18),
+        icon: Icon(nextIcon(c), size: 18),
       ),
     ],
   );
 }
 
 void showRules(BuildContext context, RawqController data, Property property) {
-  showModalBottomSheet<void>(
+  showRawqSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -1075,39 +1227,42 @@ void showRules(BuildContext context, RawqController data, Property property) {
             .where((r) => r.propertyId == property.id)
             .toList();
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 25),
           child: SafeArea(
             top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                AppText(
                   'المواسم · ${property.name}',
                   style: Theme.of(c).textTheme.titleLarge,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 if (rules.isEmpty)
-                  const Text(
-                    'لا توجد أسعار موسمية مسجّلة.',
-                    style: TextStyle(color: muted),
+                  AppText(
+                    tr(c, 'لا توجد أسعار موسمية مسجّلة.'),
+                    style: TextStyle(color: c.palette.muted),
                   ),
                 ...rules.map(
                   (r) => ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(r.name),
-                    subtitle: Text(
-                      '${displayDate(r.start)} — ${displayDate(r.end)}\n${money(r.amount)} ر.ع / ليلة',
+                    title: AppText(r.name, translate: false),
+                    subtitle: AppText(
+                      '${uiDate(c, r.start)} — ${uiDate(c, r.end)}\n${money(r.amount)} ر.ع / ليلة',
                     ),
-                    trailing: IconButton(
-                      tooltip: 'حذف الموسم',
-                      icon: const Icon(CupertinoIcons.trash, size: 19),
+                    trailing: AppIconButton(
+                      tooltip: tr(c, 'حذف الموسم'),
+                      icon: Icon(CupertinoIcons.trash, size: 19),
                       onPressed: () async {
                         if (await confirm(
                               c,
-                              'حذف الموسم؟',
-                              'تُستخدم الأسعار العادية في الحجوزات الجديدة.',
-                              action: 'حذف',
+                              tr(c, 'حذف الموسم؟'),
+                              tr(
+                                c,
+                                'تُستخدم الأسعار العادية في الحجوزات الجديدة.',
+                              ),
+                              action: tr(c, 'حذف'),
                             ) &&
                             c.mounted) {
                           try {
@@ -1123,13 +1278,13 @@ void showRules(BuildContext context, RawqController data, Property property) {
                     ),
                   ),
                 ),
-                const SizedBox(height: 15),
+                SizedBox(height: 15),
                 FilledButton(
                   onPressed: () {
                     Navigator.pop(c);
                     editor(context, data, 'season', property: property);
                   },
-                  child: const Text('إضافة موسم'),
+                  child: AppText(tr(c, 'إضافة موسم')),
                 ),
               ],
             ),
@@ -1140,44 +1295,55 @@ void showRules(BuildContext context, RawqController data, Property property) {
   );
 }
 
-class ExpensesPage extends StatelessWidget {
+class ExpensesPage extends StatefulWidget {
   final RawqController data;
   const ExpensesPage(this.data, {super.key});
+  @override
+  State<ExpensesPage> createState() => _ExpensesPageState();
+}
+
+class _ExpensesPageState extends State<ExpensesPage> {
+  RawqController get data => widget.data;
+  String query = '';
   void details(BuildContext context, Expense expense) {
-    showModalBottomSheet<void>(
+    showRawqSheet<void>(
       context: context,
       useSafeArea: true,
       builder: (c) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 25),
+        padding: EdgeInsets.fromLTRB(22, 0, 22, 25),
         child: SafeArea(
           top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(expense.name, style: Theme.of(c).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                '${data.propertyName(expense.propertyId)} · ${displayDate(expense.date)}',
-                style: const TextStyle(color: muted),
+              AppText(
+                expense.name,
+                translate: false,
+                style: Theme.of(c).textTheme.titleLarge,
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 8),
+              AppText(
+                '${data.propertyName(expense.propertyId)} · ${uiDate(c, expense.date)}',
+                style: TextStyle(color: c.palette.muted),
+              ),
+              SizedBox(height: 18),
               MoneyText(expense.amount),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               FilledButton(
                 onPressed: () {
                   Navigator.pop(c);
                   editor(context, data, 'expense', expense: expense);
                 },
-                child: const Text('تعديل المصروف'),
+                child: AppText(tr(c, 'تعديل المصروف')),
               ),
               TextButton(
                 onPressed: () async {
                   if (await confirm(
                         c,
-                        'حذف المصروف؟',
-                        'سيُحدّث التقرير بعد الحذف.',
-                        action: 'حذف',
+                        tr(c, 'حذف المصروف؟'),
+                        tr(c, 'سيُحدّث التقرير بعد الحذف.'),
+                        action: tr(c, 'حذف'),
                       ) &&
                       c.mounted) {
                     try {
@@ -1191,9 +1357,9 @@ class ExpensesPage extends StatelessWidget {
                     }
                   }
                 },
-                child: const Text(
-                  'حذف المصروف',
-                  style: TextStyle(color: Color(0xffa45f4b)),
+                child: AppText(
+                  tr(c, 'حذف المصروف'),
+                  style: TextStyle(color: c.palette.danger),
                 ),
               ),
             ],
@@ -1210,34 +1376,43 @@ class ExpensesPage extends StatelessWidget {
             .where((e) => e.date.startsWith(current))
             .toList(),
         sum = monthExpenses.fold<int>(0, (a, e) => a + e.amount);
+    final filtered = data.expenses
+        .where(
+          (e) =>
+              query.isEmpty ||
+              '${e.name} ${data.propertyName(e.propertyId)} ${tr(c, e.category)}'
+                  .toLowerCase()
+                  .contains(query.toLowerCase()),
+        )
+        .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScreenHeader(
-          'المصاريف',
-          'كل مصروف، في مكانه.',
-          action: 'إضافة مصروف',
+          tr(c, 'المصاريف'),
+          tr(c, 'كل مصروف، في مكانه.'),
+          action: tr(c, 'إضافة مصروف'),
           onAction: () => editor(c, data, 'expense'),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 22),
+          padding: EdgeInsets.only(top: 2, bottom: 22),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'إجمالي هذا الشهر',
+                    AppText(
+                      tr(c, 'إجمالي هذا الشهر'),
                       style: TextStyle(fontSize: 15),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
+                    SizedBox(height: 4),
+                    AppText(
                       DateFormat(
                         'MMMM yyyy',
-                        'ar',
+                        language(c),
                       ).format(DateTime.parse(data.today)),
-                      style: const TextStyle(fontSize: 11, color: muted),
+                      style: TextStyle(fontSize: 11, color: c.palette.muted),
                     ),
                   ],
                 ),
@@ -1246,73 +1421,89 @@ class ExpensesPage extends StatelessWidget {
             ],
           ),
         ),
-        const Divider(),
-        const SizedBox(height: 22),
+        Divider(),
+        SizedBox(height: 22),
         Row(
           children: [
-            const Expanded(
-              child: Text(
-                'المصاريف المسجّلة',
-                style: TextStyle(fontSize: 13, color: muted),
+            Expanded(
+              child: AppText(
+                tr(c, 'المصاريف المسجّلة'),
+                style: TextStyle(fontSize: 13, color: c.palette.muted),
               ),
             ),
-            Text(
-              '${data.expenses.length} مصاريف',
-              style: const TextStyle(fontSize: 11, color: muted),
+            AppText(
+              '${filtered.length} مصاريف',
+              style: TextStyle(fontSize: 11, color: c.palette.muted),
             ),
           ],
         ),
-        const SizedBox(height: 11),
+        const SizedBox(height: 14),
+        CupertinoSearchTextField(
+          placeholder: tr(c, 'بحث في المصاريف'),
+          backgroundColor: c.palette.surface,
+          borderRadius: BorderRadius.circular(14),
+          padding: const EdgeInsets.all(14),
+          style: TextStyle(color: c.palette.ink, fontSize: 14),
+          onChanged: (value) => setState(() => query = value.trim()),
+        ),
+        const SizedBox(height: 14),
         Surface(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: data.expenses.isEmpty
-              ? const EmptyState(
+          padding: EdgeInsets.symmetric(horizontal: 15),
+          child: filtered.isEmpty
+              ? EmptyState(
                   icon: CupertinoIcons.creditcard,
-                  title: 'ما عندك مصاريف مسجّلة',
-                  description: 'سجّل فواتير الماء والكهرباء والعامل وغيرها.',
+                  title: tr(
+                    c,
+                    query.isEmpty ? 'ما عندك مصاريف مسجّلة' : 'لا توجد نتائج',
+                  ),
+                  description: tr(
+                    c,
+                    'سجّل فواتير الماء والكهرباء والعامل وغيرها.',
+                  ),
                 )
               : Column(
-                  children: List.generate(data.expenses.length, (i) {
-                    final e = data.expenses[i];
+                  children: List.generate(filtered.length, (i) {
+                    final e = filtered[i];
                     return Column(
                       children: [
-                        if (i > 0) const Divider(),
-                        InkWell(
+                        if (i > 0) Divider(),
+                        PressInkWell(
                           onTap: () => details(c, e),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: EdgeInsets.symmetric(vertical: 16),
                             child: Row(
                               children: [
                                 Icon(
                                   expenseIcon(e.category),
                                   size: 20,
-                                  color: const Color(0xff758775),
+                                  color: c.palette.green,
                                 ),
-                                const SizedBox(width: 12),
+                                SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      AppText(
                                         e.name,
-                                        style: const TextStyle(
+                                        translate: false,
+                                        style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w400,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${data.propertyName(e.propertyId)} · ${displayDate(e.date)}',
-                                        style: const TextStyle(
+                                      SizedBox(height: 4),
+                                      AppText(
+                                        '${data.propertyName(e.propertyId)} · ${uiDate(c, e.date)}',
+                                        style: TextStyle(
                                           fontSize: 10,
-                                          color: muted,
+                                          color: c.palette.muted,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 9),
+                                SizedBox(width: 9),
                                 MoneyText(e.amount, size: 18),
                               ],
                             ),
@@ -1323,21 +1514,28 @@ class ExpensesPage extends StatelessWidget {
                   }),
                 ),
         ),
-        const SizedBox(height: 18),
-        const Row(
+        SizedBox(height: 18),
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(CupertinoIcons.info, size: 16, color: muted),
+            Icon(CupertinoIcons.info, size: 16, color: c.palette.muted),
             SizedBox(width: 8),
             Expanded(
-              child: Text(
-                'أضف المصروف على الشاليه الذي يخصّه.\nستجده محسوباً تلقائياً في التقارير.',
-                style: TextStyle(fontSize: 11, color: muted, height: 1.8),
+              child: AppText(
+                tr(
+                  c,
+                  'أضف المصروف على الشاليه الذي يخصّه.\nستجده محسوباً تلقائياً في التقارير.',
+                ),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: c.palette.muted,
+                  height: 1.8,
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: 24),
       ],
     );
   }
@@ -1369,117 +1567,147 @@ class _ReportsPageState extends State<ReportsPage> {
           ],
           fileNameOverrides: ['rawq-report.csv'],
           sharePositionOrigin: box == null
-              ? const Rect.fromLTWH(0, 0, 1, 1)
+              ? Rect.fromLTWH(0, 0, 1, 1)
               : box.localToGlobal(Offset.zero) & box.size,
         ),
       );
     } catch (e) {
-      if (c.mounted) showError(c, 'تعذر تصدير التقرير. حاول مجدداً');
+      if (c.mounted) showError(c, tr(c, 'تعذر تصدير التقرير. حاول مجدداً'));
     }
   }
 
   @override
   Widget build(BuildContext c) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+    return LayoutBuilder(
+      builder: (c, bounds) {
+        final compact = bounds.maxHeight < 420;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                'التقارير',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(c).textTheme.headlineMedium,
-              ),
-            ),
-            IconButton(
-              onPressed: data.loading ? null : data.refresh,
-              tooltip: 'تحديث',
-              icon: const Icon(CupertinoIcons.refresh, size: 20),
-            ),
-            IconButton(
-              onPressed: () => showDialog<void>(
-                context: c,
-                builder: (context) => AlertDialog(
-                  title: const Text('كيف نقرأ التقرير؟'),
-                  content: const Text(
-                    'الفائض التشغيلي = إيراد الإقامات المنتهية في الشهر − مصاريف الشهر، قبل التمويل والإهلاك والضرائب وأي مصروف غير مسجّل. قيمة الحجوزات القادمة تظهر منفصلة.',
+            Row(
+              children: [
+                Expanded(
+                  child: AppText(
+                    tr(c, 'التقارير'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(c).textTheme.headlineMedium,
                   ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('فهمت'),
+                ),
+                if (compact)
+                  AppIconButton(
+                    tooltip: 'تصدير كل السجلات CSV',
+                    onPressed: () => share(c),
+                    icon: const Icon(CupertinoIcons.square_arrow_up, size: 20),
+                  ),
+                AppIconButton(
+                  onPressed: data.loading ? null : data.refresh,
+                  tooltip: tr(c, 'تحديث'),
+                  icon: Icon(CupertinoIcons.refresh, size: 20),
+                ),
+                AppIconButton(
+                  onPressed: () => showDialog<void>(
+                    context: c,
+                    builder: (context) => AlertDialog(
+                      title: AppText(tr(c, 'كيف نقرأ التقرير؟')),
+                      content: AppText(
+                        tr(
+                          c,
+                          'الفائض التشغيلي = إيراد الإقامات المنتهية في الشهر − مصاريف الشهر، قبل التمويل والإهلاك والضرائب وأي مصروف غير مسجّل. قيمة الحجوزات القادمة تظهر منفصلة.',
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: AppText(tr(c, 'فهمت')),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                  tooltip: tr(c, 'شرح الأرقام'),
+                  icon: Icon(CupertinoIcons.info, size: 20),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                AppIconButton(
+                  onPressed: data.loading
+                      ? null
+                      : () => data.selectReportMonth(
+                          DateTime(
+                            data.reportMonth.year,
+                            data.reportMonth.month - 1,
+                          ),
+                        ),
+                  tooltip: tr(c, 'الشهر السابق'),
+                  icon: Icon(previousIcon(c), size: 18),
+                ),
+                Expanded(
+                  child: AppText(
+                    DateFormat(
+                      'MMMM yyyy',
+                      language(c),
+                    ).format(data.reportMonth),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                AppIconButton(
+                  onPressed: data.loading
+                      ? null
+                      : () => data.selectReportMonth(
+                          DateTime(
+                            data.reportMonth.year,
+                            data.reportMonth.month + 1,
+                          ),
+                        ),
+                  tooltip: tr(c, 'الشهر التالي'),
+                  icon: Icon(nextIcon(c), size: 18),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
+            Expanded(child: SummaryGrid(data.report, fitted: true)),
+            SizedBox(height: 12),
+            Surface(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                dense: compact,
+                minVerticalPadding: compact ? 4 : 12,
+                title: AppText(
+                  tr(c, 'أداء الشاليهات'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                leading: Icon(
+                  CupertinoIcons.house,
+                  color: c.palette.green,
+                  size: 22,
+                ),
+                trailing: Icon(nextIcon(c), size: 17),
+                onTap: () => showRawqSheet<void>(
+                  context: c,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => FractionallySizedBox(
+                    heightFactor: .85,
+                    child: _PropertyReportSheet(data),
+                  ),
                 ),
               ),
-              tooltip: 'شرح الأرقام',
-              icon: const Icon(CupertinoIcons.info, size: 20),
             ),
-          ],
-        ),
-        Row(
-          children: [
-            IconButton(
-              onPressed: data.loading
-                  ? null
-                  : () => data.selectReportMonth(
-                      DateTime(
-                        data.reportMonth.year,
-                        data.reportMonth.month - 1,
-                      ),
-                    ),
-              tooltip: 'الشهر السابق',
-              icon: const Icon(CupertinoIcons.chevron_forward, size: 18),
-            ),
-            Expanded(
-              child: Text(
-                DateFormat('MMMM yyyy', 'ar').format(data.reportMonth),
-                textAlign: TextAlign.center,
+            SizedBox(height: 6),
+            if (!compact)
+              OutlinedButton.icon(
+                onPressed: () => share(c),
+                icon: Icon(CupertinoIcons.square_arrow_up, size: 18),
+                label: AppText(tr(c, 'تصدير كل السجلات CSV')),
               ),
-            ),
-            IconButton(
-              onPressed: data.loading
-                  ? null
-                  : () => data.selectReportMonth(
-                      DateTime(
-                        data.reportMonth.year,
-                        data.reportMonth.month + 1,
-                      ),
-                    ),
-              tooltip: 'الشهر التالي',
-              icon: const Icon(CupertinoIcons.chevron_back, size: 18),
-            ),
           ],
-        ),
-        const SizedBox(height: 8),
-        Expanded(child: SummaryGrid(data.report, fitted: true)),
-        const SizedBox(height: 12),
-        Surface(
-          padding: EdgeInsets.zero,
-          child: ListTile(
-            title: const Text('أداء الشاليهات'),
-            leading: const Icon(CupertinoIcons.house, color: green, size: 22),
-            trailing: const Icon(CupertinoIcons.chevron_back, size: 17),
-            onTap: () => showModalBottomSheet<void>(
-              context: c,
-              isScrollControlled: true,
-              useSafeArea: true,
-              builder: (_) => FractionallySizedBox(
-                heightFactor: .85,
-                child: _PropertyReportSheet(data),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        OutlinedButton.icon(
-          onPressed: () => share(c),
-          icon: const Icon(CupertinoIcons.square_arrow_up, size: 18),
-          label: const Text('تصدير كل السجلات CSV'),
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -1503,42 +1731,48 @@ class _PropertyReportSheetState extends State<_PropertyReportSheet> {
       }
       final p = properties.isEmpty ? null : properties[index];
       return Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    'أداء الشاليهات',
+                  child: AppText(
+                    tr(c, 'أداء الشاليهات'),
                     style: Theme.of(c).textTheme.titleLarge,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'إغلاق',
+                AppIconButton(
+                  tooltip: tr(c, 'إغلاق'),
                   onPressed: () => Navigator.pop(c),
-                  icon: const Icon(CupertinoIcons.xmark, size: 18),
+                  icon: Icon(CupertinoIcons.xmark, size: 18),
                 ),
               ],
             ),
-            Text(
-              DateFormat('MMMM yyyy', 'ar').format(widget.data.reportMonth),
-              style: const TextStyle(color: muted, fontSize: 12),
+            AppText(
+              DateFormat(
+                'MMMM yyyy',
+                language(c),
+              ).format(widget.data.reportMonth),
+              style: TextStyle(color: c.palette.muted, fontSize: 12),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             if (p == null)
-              const Expanded(
-                child: Center(child: Text('أضف شاليهك لتبدأ التقارير.')),
+              Expanded(
+                child: Center(
+                  child: AppText(tr(c, 'أضف شاليهك لتبدأ التقارير.')),
+                ),
               )
             else ...[
-              Text(
+              AppText(
                 p['name'],
+                translate: false,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(c).textTheme.titleLarge,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Expanded(
                 child: SummaryGrid(
                   Report.fromJson({
@@ -1549,34 +1783,37 @@ class _PropertyReportSheetState extends State<_PropertyReportSheet> {
                   fitted: true,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('الإشغال', style: TextStyle(color: muted)),
+                  Expanded(
+                    child: AppText(
+                      tr(c, 'الإشغال'),
+                      style: TextStyle(color: c.palette.muted),
+                    ),
                   ),
-                  Text(
-                    '${p['occupancy_percent'] ?? 0}٪',
-                    style: const TextStyle(
-                      color: green,
+                  AppText(
+                    "${p['occupancy_percent'] ?? 0}٪",
+                    style: TextStyle(
+                      color: c.palette.green,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               LinearProgressIndicator(
                 value:
                     ((p['occupancy_percent'] as num?)?.toDouble() ?? 0) / 100,
                 minHeight: 4,
-                backgroundColor: softGreen,
-                color: green,
+                backgroundColor: c.palette.softGreen,
+                color: c.palette.green,
                 borderRadius: BorderRadius.circular(4),
               ),
               _PageStepper(
                 index: index,
                 count: properties.length,
-                label: 'شاليه',
+                label: tr(c, 'شاليه'),
                 onChanged: (v) => setState(() => index = v),
               ),
             ],
@@ -1611,14 +1848,17 @@ class _NoticesPageState extends State<NoticesPage> {
   Widget build(BuildContext c) {
     final data = widget.data;
     return Scaffold(
-      appBar: AppBar(title: const Text('الإشعارات'), backgroundColor: canvas),
+      appBar: AppBar(
+        title: AppText(tr(c, 'الإشعارات')),
+        backgroundColor: c.palette.canvas,
+      ),
       body: AnimatedBuilder(
         animation: data,
         builder: (c, _) => RefreshIndicator(
           onRefresh: data.refresh,
           child: ListView(
-            padding: const EdgeInsets.all(20),
-            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(20),
+            physics: AlwaysScrollableScrollPhysics(),
             children: [
               ...data.bookings
                   .where(
@@ -1629,8 +1869,8 @@ class _NoticesPageState extends State<NoticesPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'وصول ضيف اليوم',
+                          AppText(
+                            tr(c, 'وصول ضيف اليوم'),
                             style: TextStyle(fontWeight: FontWeight.w500),
                           ),
                           BookingTile(data, b),
@@ -1639,33 +1879,35 @@ class _NoticesPageState extends State<NoticesPage> {
                     ),
                   ),
               if (data.notices.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: CupertinoIcons.bell,
-                  title: 'أنت متابع كل شيء',
-                  description: 'ستظهر هنا تحديثات الحجوزات.',
+                  title: tr(c, 'أنت متابع كل شيء'),
+                  description: tr(c, 'ستظهر هنا تحديثات الحجوزات.'),
                 )
               else
                 ...data.notices.map(
                   (n) => ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
+                    contentPadding: EdgeInsets.symmetric(
                       vertical: 8,
                       horizontal: 0,
                     ),
-                    leading: const Icon(
+                    leading: Icon(
                       CupertinoIcons.bell,
                       size: 21,
-                      color: green,
+                      color: c.palette.green,
                     ),
-                    title: Text(
+                    title: AppText(
                       n.title,
-                      style: const TextStyle(
+                      translate: false,
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       n.body,
-                      style: const TextStyle(fontSize: 12, color: muted),
+                      translate: false,
+                      style: TextStyle(fontSize: 12, color: c.palette.muted),
                     ),
                   ),
                 ),

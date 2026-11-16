@@ -1,9 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'api.dart';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import 'controller.dart';
 import 'models.dart';
 import 'ui.dart';
@@ -24,48 +29,82 @@ String apiBase() {
 
 class RawqApp extends StatefulWidget {
   final RawqController? controller;
-  const RawqApp({super.key, this.controller});
+  final Locale? locale;
+  final ThemeMode? themeMode;
+  const RawqApp({super.key, this.controller, this.locale, this.themeMode});
   @override
   State<RawqApp> createState() => _RawqAppState();
 }
 
 class _RawqAppState extends State<RawqApp> {
   late final RawqController data;
+  final settings = PresentationSettings(storage: const FlutterSecureStorage());
   @override
   void initState() {
     super.initState();
     data = widget.controller ?? RawqController(Api(baseUrl: apiBase()));
     data.initialize();
+    settings.restore();
   }
 
   @override
   void dispose() {
     if (widget.controller == null) data.dispose();
+    settings.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext c) => MaterialApp(
-    title: 'رَوق',
-    debugShowCheckedModeBanner: false,
-    theme: rawqTheme(),
-    locale: const Locale('ar', 'OM'),
-    supportedLocales: const [Locale('ar', 'OM'), Locale('ar'), Locale('en')],
-    localizationsDelegates: const [
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    home: AnimatedBuilder(
-      animation: data,
-      builder: (c, _) {
-        if (data.starting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-        return data.signedIn ? AppShell(data) : AuthPage(data);
-      },
+  Widget build(BuildContext c) => PresentationScope(
+    settings: settings,
+    child: AnimatedBuilder(
+      animation: settings,
+      builder: (c, _) => MaterialApp(
+        title: 'رَوق',
+        debugShowCheckedModeBanner: false,
+        theme: rawqTheme(
+          languageCode: (widget.locale ?? settings.locale).languageCode,
+        ),
+        darkTheme: rawqTheme(
+          brightness: Brightness.dark,
+          languageCode: (widget.locale ?? settings.locale).languageCode,
+        ),
+        highContrastTheme: rawqTheme(
+          highContrast: true,
+          languageCode: (widget.locale ?? settings.locale).languageCode,
+        ),
+        highContrastDarkTheme: rawqTheme(
+          brightness: Brightness.dark,
+          highContrast: true,
+          languageCode: (widget.locale ?? settings.locale).languageCode,
+        ),
+        themeMode: widget.themeMode ?? settings.mode,
+        themeAnimationDuration: MediaQuery.maybeOf(c)?.disableAnimations == true
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        locale: widget.locale ?? settings.locale,
+        supportedLocales: const [
+          Locale('ar', 'OM'),
+          Locale('ar'),
+          Locale('en'),
+        ],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: AnimatedBuilder(
+          animation: data,
+          builder: (c, _) {
+            if (data.starting) {
+              return const Scaffold(
+                body: Center(child: CupertinoActivityIndicator(radius: 12)),
+              );
+            }
+            return data.signedIn ? AppShell(data) : AuthPage(data);
+          },
+        ),
+      ),
     ),
   );
 }
@@ -120,16 +159,20 @@ class _AuthPageState extends State<AuthPage> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
-          title: const Text('اتصال نسخة التجربة'),
+          scrollable: true,
+          title: AppText(tr(context, 'اتصال الخادم')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'أدخل عنوان الخادم الذي شغّلته، وينتهي بـ /v1. يجب أن يكون الهاتف والخادم متصلين بالشبكة المناسبة.',
+              AppText(
+                tr(
+                  context,
+                  'أدخل عنوان الخادم الذي شغّلته، وينتهي بـ /v1. يجب أن يكون الهاتف والخادم متصلين بالشبكة المناسبة.',
+                ),
                 style: TextStyle(fontSize: 13),
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextField(
                 controller: field,
                 textDirection: TextDirection.ltr,
@@ -144,7 +187,7 @@ class _AuthPageState extends State<AuthPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c),
-              child: const Text('رجوع'),
+              child: AppText(tr(context, 'رجوع')),
             ),
             FilledButton(
               onPressed: () async {
@@ -156,7 +199,10 @@ class _AuthPageState extends State<AuthPage> {
                     !uri.path.endsWith('/v1') ||
                     uri.userInfo.isNotEmpty) {
                   set(
-                    () => validation = 'اكتب عنوان http أو https ينتهي بـ /v1',
+                    () => validation = tr(
+                      context,
+                      'اكتب عنوان http أو https ينتهي بـ /v1',
+                    ),
                   );
                   return;
                 }
@@ -164,7 +210,7 @@ class _AuthPageState extends State<AuthPage> {
                 widget.data.api.baseUrl = value;
                 if (c.mounted) Navigator.pop(c);
               },
-              child: const Text('حفظ الاتصال'),
+              child: AppText(tr(context, 'حفظ الاتصال')),
             ),
           ],
         ),
@@ -178,107 +224,119 @@ class _AuthPageState extends State<AuthPage> {
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(25),
+          padding: EdgeInsets.all(25),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
+            constraints: BoxConstraints(maxWidth: 430),
             child: AutofillGroup(
               child: Form(
                 key: form,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 28),
-                    const Align(
-                      alignment: Alignment.centerRight,
-                      child: Icon(CupertinoIcons.house, size: 38, color: green),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: AppIconButton(
+                        onPressed: () => showAppearance(c),
+                        tooltip: 'المظهر واللغة',
+                        icon: const Icon(
+                          CupertinoIcons.slider_horizontal_3,
+                          size: 21,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'رَوق',
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Icon(
+                        CupertinoIcons.house,
+                        size: 38,
+                        color: context.palette.green,
+                      ),
+                    ),
+                    SizedBox(height: 14),
+                    AppText(
+                      tr(context, 'رَوق'),
                       style: TextStyle(
                         fontSize: 47,
                         fontWeight: FontWeight.w700,
-                        color: green,
+                        color: context.palette.green,
                       ),
                     ),
-                    const Text(
-                      'شاليهاتك، بكل هدوء.',
-                      style: TextStyle(color: muted, fontSize: 15),
+                    AppText(
+                      tr(context, 'شاليهاتك، بكل هدوء.'),
+                      style: TextStyle(
+                        color: context.palette.muted,
+                        fontSize: 15,
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    OutlinedButton.icon(
-                      onPressed: busy
-                          ? null
-                          : () async {
-                              setState(() {
-                                busy = true;
-                                error = null;
-                              });
-                              try {
-                                await widget.data.enterDemo();
-                              } catch (e) {
-                                if (mounted) {
-                                  setState(() => error = e.toString());
-                                }
-                              } finally {
-                                if (mounted) setState(() => busy = false);
-                              }
-                            },
-                      icon: const Icon(CupertinoIcons.play_circle, size: 19),
-                      label: const Text('تجربة بدون إنترنت'),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'حساب جاهز ببيانات تجريبية محفوظة على جهازك',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
+                    SizedBox(height: 20),
                     const SizedBox(height: 24),
-                    Text(
-                      register ? 'نبدأ مساحتك الخاصة' : 'أهلاً بعودتك',
+                    AppText(
+                      register
+                          ? tr(context, 'نبدأ مساحتك الخاصة')
+                          : tr(context, 'أهلاً بعودتك'),
                       style: Theme.of(c).textTheme.headlineMedium,
                     ),
-                    const SizedBox(height: 9),
-                    const Text(
-                      'حجوزاتك وأسعارك ومصاريفك، في مكان واحد.',
-                      style: TextStyle(color: muted, fontSize: 13),
+                    SizedBox(height: 9),
+                    AppText(
+                      tr(context, 'حجوزاتك وأسعارك ومصاريفك، في مكان واحد.'),
+                      style: TextStyle(
+                        color: context.palette.muted,
+                        fontSize: 13,
+                      ),
                     ),
-                    const SizedBox(height: 25),
+                    SizedBox(height: 25),
                     if (register) ...[
                       TextFormField(
                         controller: name,
                         enabled: !busy,
-                        autofillHints: const [AutofillHints.name],
+                        autofillHints: [AutofillHints.name],
                         maxLength: 70,
-                        decoration: const InputDecoration(
-                          labelText: 'اسمك',
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'اسمك'),
                           counterText: '',
                         ),
                         validator: (v) => register && (v ?? '').trim().isEmpty
-                            ? 'اكتب اسمك'
+                            ? tr(context, 'اكتب اسمك')
                             : null,
                       ),
-                      const SizedBox(height: 15),
+                      SizedBox(height: 15),
                     ],
                     TextFormField(
                       controller: email,
                       enabled: !busy,
-                      autofillHints: const [AutofillHints.email],
+                      autofillHints: [
+                        register ? AutofillHints.email : AutofillHints.username,
+                      ],
                       keyboardType: TextInputType.emailAddress,
                       textDirection: TextDirection.ltr,
                       maxLength: 254,
-                      decoration: const InputDecoration(
-                        labelText: 'البريد الإلكتروني',
+                      decoration: InputDecoration(
+                        labelText: tr(
+                          context,
+                          register
+                              ? 'البريد الإلكتروني'
+                              : 'البريد الإلكتروني أو اسم المستخدم',
+                        ),
                         counterText: '',
                       ),
                       validator: (v) =>
                           RegExp(
-                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                          ).hasMatch((v ?? '').trim())
+                                r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                              ).hasMatch((v ?? '').trim()) ||
+                              (!register &&
+                                  RegExp(
+                                    r'^[A-Za-z][A-Za-z0-9_]{2,31}$',
+                                  ).hasMatch((v ?? '').trim()))
                           ? null
-                          : 'اكتب بريداً إلكترونياً صحيحاً',
+                          : tr(
+                              context,
+                              register
+                                  ? 'اكتب بريداً إلكترونياً صحيحاً'
+                                  : 'أدخل بريدك أو اسم المستخدم',
+                            ),
                     ),
-                    const SizedBox(height: 15),
+                    SizedBox(height: 15),
                     TextFormField(
                       controller: password,
                       enabled: !busy,
@@ -294,13 +352,15 @@ class _AuthPageState extends State<AuthPage> {
                         if (!busy) submit();
                       },
                       decoration: InputDecoration(
-                        labelText: 'كلمة المرور',
+                        labelText: tr(context, 'كلمة المرور'),
                         counterText: '',
-                        helperText: register ? '١٠ أحرف على الأقل' : null,
-                        suffixIcon: IconButton(
+                        helperText: register
+                            ? tr(context, '١٠ أحرف على الأقل')
+                            : null,
+                        suffixIcon: AppIconButton(
                           tooltip: obscure
-                              ? 'إظهار كلمة المرور'
-                              : 'إخفاء كلمة المرور',
+                              ? tr(context, 'إظهار كلمة المرور')
+                              : tr(context, 'إخفاء كلمة المرور'),
                           onPressed: () => setState(() => obscure = !obscure),
                           icon: Icon(
                             obscure
@@ -310,30 +370,39 @@ class _AuthPageState extends State<AuthPage> {
                           ),
                         ),
                       ),
-                      validator: (v) => (v ?? '').length < 10
-                          ? 'كلمة المرور ١٠ أحرف على الأقل'
+                      validator: (v) => (v ?? '').length < (register ? 10 : 1)
+                          ? tr(
+                              context,
+                              register
+                                  ? 'كلمة المرور ١٠ أحرف على الأقل'
+                                  : 'اكتب كلمة المرور',
+                            )
                           : null,
                     ),
                     if (error ?? widget.data.error
                         case final String message) ...[
-                      const SizedBox(height: 14),
-                      Text(
+                      SizedBox(height: 14),
+                      AppText(
                         message,
-                        style: const TextStyle(color: Color(0xffa44636)),
+                        style: TextStyle(color: context.palette.danger),
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                     FilledButton(
                       onPressed: busy ? null : submit,
                       child: busy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: AdaptiveProgress(strokeWidth: 2),
                             )
-                          : Text(register ? 'إنشاء حساب' : 'دخول'),
+                          : AppText(
+                              register
+                                  ? tr(context, 'إنشاء حساب')
+                                  : tr(context, 'دخول'),
+                            ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     TextButton(
                       onPressed: busy
                           ? null
@@ -342,27 +411,34 @@ class _AuthPageState extends State<AuthPage> {
                               error = null;
                               form.currentState?.reset();
                             }),
-                      child: Text(
+                      child: AppText(
                         register
-                            ? 'عندك حساب؟ سجّل الدخول'
-                            : 'أول زيارة؟ أنشئ حسابك',
+                            ? tr(context, 'عندك حساب؟ سجّل الدخول')
+                            : tr(context, 'أول زيارة؟ أنشئ حسابك'),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    SizedBox(height: 30),
                     if (!kReleaseMode)
                       TextButton(
                         onPressed: busy ? null : connectionSettings,
-                        child: const Text(
-                          'إعداد اتصال التجربة',
-                          style: TextStyle(fontSize: 11, color: muted),
+                        child: AppText(
+                          tr(context, 'إعداد اتصال الخادم'),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: context.palette.muted,
+                          ),
                         ),
                       ),
-                    const Text(
-                      'بيانات شاليهاتك خاصة بحسابك.',
+                    AppText(
+                      tr(context, 'بيانات شاليهاتك خاصة بحسابك.'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: muted, fontSize: 11, height: 1.8),
+                      style: TextStyle(
+                        color: context.palette.muted,
+                        fontSize: 11,
+                        height: 1.8,
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                   ],
                 ),
               ),
@@ -390,7 +466,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    timer = Timer.periodic(const Duration(seconds: 30), (_) {
+    timer = Timer.periodic(Duration(seconds: 30), (_) {
       if (foreground && data.signedIn) data.refresh();
     });
   }
@@ -417,67 +493,69 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   }
 
   Future<void> account() async {
-    await showModalBottomSheet<void>(
+    await showRawqSheet<void>(
       context: context,
       useSafeArea: true,
-      builder: (c) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 0, 22, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                data.user?['name'] ?? 'حسابي',
-                style: Theme.of(c).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                data.user?['email'] ?? '',
-                style: const TextStyle(color: muted),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'الإشعارات داخل التطبيق تتحدّث عند فتحه وأثناء استخدامه. لا يتم إرسال إشعارات نظام عندما يكون التطبيق مغلقاً.',
-                style: TextStyle(color: muted, fontSize: 12),
-              ),
-              const SizedBox(height: 20),
-              if (!data.api.isDemo)
+      builder: (c) => SingleChildScrollView(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(22, 0, 22, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppText(
+                  data.user?['name'] ?? tr(context, 'حسابي'),
+                  style: Theme.of(c).textTheme.titleLarge,
+                ),
+                SizedBox(height: 6),
+                AppText(
+                  data.user?['email'] ?? '',
+                  style: TextStyle(color: context.palette.muted),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  leading: const Icon(
+                    CupertinoIcons.slider_horizontal_3,
+                    size: 20,
+                  ),
+                  title: const AppText('المظهر واللغة'),
+                  trailing: Icon(nextIcon(c), size: 16),
+                  onTap: () => showAppearance(c),
+                ),
+                SizedBox(height: 20),
+                AppText(
+                  tr(
+                    context,
+                    'الإشعارات داخل التطبيق تتحدّث عند فتحه وأثناء استخدامه. لا يتم إرسال إشعارات نظام عندما يكون التطبيق مغلقاً.',
+                  ),
+                  style: TextStyle(color: context.palette.muted, fontSize: 12),
+                ),
+                SizedBox(height: 20),
                 OutlinedButton(
                   onPressed: () async {
                     try {
-                      await data.forgetLocalSession();
-                      await data.enterDemo();
+                      await data.logout();
                       if (c.mounted) Navigator.pop(c);
                     } catch (e) {
                       if (c.mounted) showError(c, e);
                     }
                   },
-                  child: const Text('فتح حساب التجربة بدون إنترنت'),
+                  child: AppText(tr(context, 'تسجيل الخروج')),
                 ),
-              OutlinedButton(
-                onPressed: () async {
-                  try {
-                    await data.logout();
-                    if (c.mounted) Navigator.pop(c);
-                  } catch (e) {
-                    if (c.mounted) showError(c, e);
-                  }
-                },
-                child: const Text('تسجيل الخروج'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(c);
-                  deleteAccount();
-                },
-                child: const Text(
-                  'حذف الحساب وبياناته',
-                  style: TextStyle(color: Color(0xffa45f4b)),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(c);
+                    deleteAccount();
+                  },
+                  child: AppText(
+                    tr(context, 'حذف الحساب وبياناته'),
+                    style: TextStyle(color: context.palette.danger),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -492,30 +570,39 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
-          title: const Text('حذف الحساب؟'),
+          scrollable: true,
+          title: AppText(tr(context, 'حذف الحساب؟')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'سيتم حذف كل الشاليهات والحجوزات والمصاريف نهائياً. صدّر سجلاتك أولاً إذا كنت تحتاجها.',
+              AppText(
+                tr(
+                  context,
+                  'سيتم حذف كل الشاليهات والحجوزات والمصاريف نهائياً. صدّر سجلاتك أولاً إذا كنت تحتاجها.',
+                ),
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               TextField(
                 controller: controller,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'كلمة المرور'),
+                decoration: InputDecoration(
+                  labelText: tr(context, 'كلمة المرور'),
+                ),
               ),
               if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(error!, style: const TextStyle(color: Color(0xffa45f4b))),
+                SizedBox(height: 12),
+                AppText(
+                  error!,
+                  style: TextStyle(color: context.palette.danger),
+                ),
               ],
             ],
           ),
           actions: [
             TextButton(
               onPressed: busy ? null : () => Navigator.pop(c),
-              child: const Text('رجوع'),
+              child: AppText(tr(context, 'رجوع')),
             ),
             FilledButton(
               onPressed: busy
@@ -531,7 +618,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                         if (c.mounted) set(() => busy = false);
                       }
                     },
-              child: Text(busy ? 'جاري الحذف…' : 'حذف نهائي'),
+              child: AppText(
+                busy ? tr(context, 'جاري الحذف…') : tr(context, 'حذف نهائي'),
+              ),
             ),
           ],
         ),
@@ -555,39 +644,42 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     };
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: canvas,
+        backgroundColor: context.palette.canvas,
         surfaceTintColor: Colors.transparent,
-        toolbarHeight: 68,
-        title: const Text(
-          'رَوق',
+        toolbarHeight: 56,
+        title: AppText(
+          tr(context, 'رَوق'),
           style: TextStyle(
-            fontSize: 30,
-            color: green,
+            fontSize: 26,
+            color: context.palette.green,
             fontWeight: FontWeight.w700,
           ),
         ),
         actions: [
-          IconButton(
+          AppIconButton(
             onPressed: () => Navigator.push(
               c,
-              CupertinoPageRoute<void>(builder: (_) => NoticesPage(data)),
+              RawqPageRoute<void>(
+                reduceMotion: MediaQuery.disableAnimationsOf(c),
+                builder: (_) => NoticesPage(data),
+              ),
             ),
-            tooltip: 'الإشعارات',
+            tooltip: tr(context, 'الإشعارات'),
             icon: Badge(
               isLabelVisible: data.unread > 0,
-              label: Text('${data.unread}'),
-              child: const Icon(CupertinoIcons.bell, size: 22),
+              label: AppText('${data.unread}'),
+              child: Icon(CupertinoIcons.bell, size: 22),
             ),
           ),
-          IconButton(
+          AppIconButton(
             onPressed: account,
-            tooltip: 'حسابي',
-            icon: const Icon(CupertinoIcons.person_crop_circle, size: 24),
+            tooltip: tr(context, 'حسابي'),
+            icon: Icon(CupertinoIcons.person_crop_circle, size: 24),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
         ],
         bottom: data.loading
-            ? const PreferredSize(
+            ? PreferredSize(
                 preferredSize: Size.fromHeight(2),
                 child: LinearProgressIndicator(minHeight: 2),
               )
@@ -597,39 +689,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         top: false,
         child: Column(
           children: [
-            if (data.api.isDemo)
-              Container(
-                width: double.infinity,
-                color: softGreen,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 3,
-                ),
-                child: const Text(
-                  'حساب تجريبي · البيانات على هذا الجهاز فقط',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: green),
-                ),
-              ),
             if (data.error != null)
               Material(
-                color: const Color(0xfffff1dc),
+                color: context.palette.warning,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 5,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           data.error!,
-                          style: const TextStyle(fontSize: 12),
+                          style: TextStyle(fontSize: 12),
                         ),
                       ),
                       TextButton(
                         onPressed: data.loading ? null : data.refresh,
-                        child: const Text('إعادة المحاولة'),
+                        child: AppText(tr(context, 'إعادة المحاولة')),
                       ),
                     ],
                   ),
@@ -639,12 +714,14 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               child: RefreshIndicator(
                 onRefresh: data.refresh,
                 child: AnimatedSwitcher(
-                  duration: motion(c, 180),
+                  duration: motion(c, 240),
+                  switchInCurve: const RawqSpring(),
+                  switchOutCurve: Curves.easeOut,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
                     child: SlideTransition(
                       position: Tween(
-                        begin: const Offset(0, .015),
+                        begin: Offset(0, .015),
                         end: Offset.zero,
                       ).animate(animation),
                       child: child,
@@ -653,24 +730,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                   child: tab == 2 || tab == 4
                       ? Padding(
                           key: ValueKey(tab),
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                          padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 720),
+                              constraints: BoxConstraints(maxWidth: 720),
                               child: page,
                             ),
                           ),
                         )
                       : ListView(
                           key: ValueKey(tab),
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+                          physics: AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(20, 20, 20, 28),
                           children: [
                             Center(
                               child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 720,
-                                ),
+                                constraints: BoxConstraints(maxWidth: 720),
                                 child: page,
                               ),
                             ),
@@ -682,37 +757,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: line)),
-        ),
-        child: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: navigate,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(CupertinoIcons.square_grid_2x2, size: 21),
-              label: 'الرئيسية',
-            ),
-            NavigationDestination(
-              icon: Icon(CupertinoIcons.calendar, size: 21),
-              label: 'الحجوزات',
-            ),
-            NavigationDestination(
-              icon: Icon(CupertinoIcons.house, size: 21),
-              label: 'شاليهاتي',
-            ),
-            NavigationDestination(
-              icon: Icon(CupertinoIcons.creditcard, size: 21),
-              label: 'المصاريف',
-            ),
-            NavigationDestination(
-              icon: Icon(CupertinoIcons.chart_bar, size: 21),
-              label: 'التقارير',
-            ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: RawqTabBar(index: tab, onChanged: navigate),
     );
   }
 }

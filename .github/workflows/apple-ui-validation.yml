@@ -1,0 +1,87 @@
+name: Rawq Apple UI validation
+on:
+  push:
+    branches: ['design/apple-ui-20261116']
+    paths: ['mobile/**', '.github/workflows/apple-ui-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - working-directory: mobile
+        run: flutter pub get
+      - working-directory: mobile
+        run: dart format --output=none --set-exit-if-changed lib/main.dart lib/ui.dart lib/presentation.dart lib/screens test
+      - working-directory: mobile
+        run: flutter analyze
+      - working-directory: mobile
+        run: flutter test
+      - working-directory: mobile
+        run: flutter build web --release
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --debug --target-platform android-arm64 --dart-define=API_BASE_URL=http://127.0.0.1:8080/v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-Apple-UI-Android-1.1.0-test
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build ios --profile --no-codesign
+      - name: Package compiled iPhone app
+        run: |
+          mkdir -p ios-artifact/Payload
+          cp -R mobile/build/ios/iphoneos/Runner.app ios-artifact/Payload/
+          cd ios-artifact
+          zip -qry Rawq-Apple-UI-1.1.0-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rawq-Apple-UI-iOS-1.1.0-unsigned
+          path: ios-artifact/Rawq-Apple-UI-1.1.0-unsigned.ipa
+          retention-days: 14
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - working-directory: backend
+        run: npm test

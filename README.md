@@ -1,6 +1,6 @@
 # رَوق / Rawq
 
-Version 1.0.2 adds a persistent offline demo: tap **تجربة بدون إنترنت** (or use `demo@rawq.app` / `RawqDemo123`). No backend is needed for the demo. See [offline demo notes](docs/offline-demo.md). Reports keep the original card design without vertical page scrolling.
+Version 1.1.0 redesigns the existing application with adaptive Apple-inspired UI, Arabic/English and light/dark support. Sign-in uses the real backend; the former offline demo has been removed at the owner's request. See [design and validation notes](docs/design/README.md).
 
 
 A real Flutter application for iOS and Android, with a Node.js API and persistent SQLite storage. This is the implementation of the approved Arabic chalet-management design, including the refined expenses page. The HTML design review is separate and is not the mobile application.

@@ -1,0 +1,20 @@
+# Validation record
+
+Target: existing Rawq app, Flutter 3.47.9, version 1.1.0+4.
+
+Local checks completed:
+
+- `dart format` on changed Dart files and tests.
+- `flutter analyze --no-pub`: clean after resolving all introduced errors/lints.
+- `flutter test --no-pub`: 21 passing tests, with the optional visual capture test skipped in the default suite.
+- Opt-in visual capture suite: passed and generated 26 screenshots from the actual Flutter UI, using isolated API fixtures that exist only under `test/`.
+- `node --test test/*.test.mjs`: 18 passing backend tests, including the original 14 and username/migration/setup tests.
+- Text/selected-tab contrast checks for light, dark and high contrast.
+- Arabic RTL and English LTR; Android and iOS variants; 360×640 and enlarged text at 390×844; compact 320×568 at 160% text size.
+- No vertical page scroll on Properties or Reports; compact layouts keep editing/export reachable.
+- Real sign-in request dispatch, legacy demo-token migration, no demo credential bypass, saved real sessions, expense save with exact baisa.
+- Additive username migration preserves legacy accounts; real username/email sign-in; new-registration password policy retained; test-account setup cannot silently overwrite a user or run during server startup.
+
+Build validation is defined in `.github/workflows/apple-ui-validation.yml` for Android, unsigned iOS and web. Final run results and source commit are recorded after CI completes.
+
+Not established by these checks: physical-device frame rates, VoiceOver/TalkBack usability sessions, gallery permissions on a phone, original Android signing-key availability, public backend hosting or a production deployment. No production data has been imported into previews and no device was installed or modified.

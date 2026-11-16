@@ -1,3 +1,5 @@
+> Historical 1.0.2 documentation. Offline demo mode was removed in 1.1.0 at the owner's request. Current builds use real backend authentication and contain no demo records or login bypass.
+
 # Offline demonstration account (1.0.2)
 
 Tap **تجربة بدون إنترنت** on the welcome screen. You can also log in with `demo@rawq.app` / `RawqDemo123`. Existing signed-in users can open the account menu and choose **فتح حساب التجربة بدون إنترنت**. This switches the local session only; existing server data stays on the backend.

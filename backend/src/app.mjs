@@ -31,7 +31,11 @@ export function createApp({dbPath='data/rawq.sqlite',clock=muscatToday,allowedOr
  CREATE TRIGGER IF NOT EXISTS booking_overlap_insert BEFORE INSERT ON bookings WHEN NEW.status='confirmed' BEGIN SELECT CASE WHEN EXISTS(SELECT 1 FROM bookings WHERE property_id=NEW.property_id AND status='confirmed' AND start<NEW.end AND end>NEW.start) THEN RAISE(ABORT,'BOOKING_CONFLICT') END; END;
  CREATE TRIGGER IF NOT EXISTS booking_overlap_update BEFORE UPDATE ON bookings WHEN NEW.status='confirmed' BEGIN SELECT CASE WHEN EXISTS(SELECT 1 FROM bookings WHERE property_id=NEW.property_id AND id<>NEW.id AND status='confirmed' AND start<NEW.end AND end>NEW.start) THEN RAISE(ABORT,'BOOKING_CONFLICT') END; END;
  CREATE TRIGGER IF NOT EXISTS price_overlap_insert BEFORE INSERT ON price_rules BEGIN SELECT CASE WHEN EXISTS(SELECT 1 FROM price_rules WHERE property_id=NEW.property_id AND start<NEW.end AND end>NEW.start) THEN RAISE(ABORT,'PRICE_CONFLICT') END; END;
- PRAGMA user_version=1;`);
+ `);
+ // Additive migration: existing accounts and ownership relations are preserved.
+ if(!db.prepare("PRAGMA table_info(users)").all().some(c=>c.name==='username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+ db.exec('CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(lower(username)) WHERE username IS NOT NULL');
+ if(db.prepare('PRAGMA user_version').get().user_version<2) db.exec('PRAGMA user_version=2');
  const query=(sql,...params)=>db.prepare(sql).all(...params);
  const one=(sql,...params)=>db.prepare(sql).get(...params);
  const run=(sql,...params)=>db.prepare(sql).run(...params);
@@ -52,9 +56,9 @@ export function createApp({dbPath='data/rawq.sqlite',clock=muscatToday,allowedOr
    const url=new URL(req.url,'http://localhost'),path=url.pathname.replace(/\/$/,''),method=req.method;
    if(method==='GET'&&path==='/health')return send(200,{status:'ok',version:1});
    if(method==='POST'&&['/v1/auth/register','/v1/auth/login'].includes(path)){
-    limit(req);const b=await read(req),email=text(b.email,'البريد الإلكتروني',254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(422,'VALIDATION','البريد الإلكتروني غير صحيح');if(typeof b.password!=='string'||b.password.length<10||b.password.length>128)fail(422,'VALIDATION','كلمة المرور من ١٠ إلى ١٢٨ حرفاً');
+    limit(req);const b=await read(req),email=text(b.email,'البريد الإلكتروني أو اسم المستخدم',254).toLowerCase(),register=path.endsWith('register');if(register&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(422,'VALIDATION','البريد الإلكتروني غير صحيح');if(typeof b.password!=='string'||b.password.length<(register?10:1)||b.password.length>128)fail(422,'VALIDATION',register?'كلمة المرور من ١٠ إلى ١٢٨ حرفاً':'اكتب كلمة المرور');
     if(path.endsWith('register')){const name=text(b.name,'الاسم',70),salt=randomBytes(16).toString('hex'),derived=(await derive(b.password,salt,64)).toString('hex'),user={id:randomUUID(),name,email};try{run('INSERT INTO users(id,name,email,password_hash) VALUES(?,?,?,?)',user.id,name,email,`${salt}:${derived}`)}catch(e){if(e.message.includes('UNIQUE'))fail(409,'EMAIL_EXISTS','هذا البريد مسجّل بالفعل');throw e}return send(201,issue(user))}
-    const user=one('SELECT * FROM users WHERE email=?',email),[salt,hash]=(user?.password_hash||'00000000000000000000000000000000:'+('0'.repeat(128))).split(':'),derived=await derive(b.password,salt,64);if(!user||!timingSafeEqual(derived,Buffer.from(hash,'hex')))fail(401,'BAD_CREDENTIALS','البريد أو كلمة المرور غير صحيح');return send(200,issue(user));
+    const user=one('SELECT * FROM users WHERE email=? OR lower(username)=?',email,email),[salt,hash]=(user?.password_hash||'00000000000000000000000000000000:'+('0'.repeat(128))).split(':'),derived=await derive(b.password,salt,64);if(!user||!timingSafeEqual(derived,Buffer.from(hash,'hex')))fail(401,'BAD_CREDENTIALS','البريد أو كلمة المرور غير صحيح');return send(200,issue(user));
    }
    const user=auth(req);
    if(path==='/v1/auth/me'&&method==='GET')return send(200,{user});
