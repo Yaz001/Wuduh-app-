@@ -1,3 +1,5 @@
+> Refreshed for 1.1.1+5: corrected Arabic/Latin font fallback and the official Omani rial artwork. Captures use isolated API test fixtures only; no runtime demo mode is included.
+
 # Actual Flutter UI previews
 
 Rendered using isolated test API fixtures. No fixture records are inserted into the application or backend.
