@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "user": {
+    "id": "local-test-owner",
+    "name": "Yazan1 — حساب اختبار محلي",
+    "email": "yazan1@test.rawq.invalid",
+    "username": "Yazan1"
+  },
+  "properties": [
+    {
+      "id": "sample-p1",
+      "name": "شاليه السكينة",
+      "location": "بركاء",
+      "weekday_baisa": 65000,
+      "weekend_baisa": 85000,
+      "photo_data": null
+    },
+    {
+      "id": "sample-p2",
+      "name": "مزرعة النخيل",
+      "location": "السيب",
+      "weekday_baisa": 75000,
+      "weekend_baisa": 100000,
+      "photo_data": null
+    }
+  ],
+  "bookings": [
+    {
+      "id": "sample-b1",
+      "property_id": "sample-p1",
+      "guest": "سالم — اختبار",
+      "phone": "",
+      "start_offset_days": -6,
+      "end_offset_days": -4,
+      "amount_baisa": 0,
+      "status": "confirmed",
+      "kind": "booking",
+      "notes": "بيانات وهمية للاختبار فقط"
+    },
+    {
+      "id": "sample-b2",
+      "property_id": "sample-p2",
+      "guest": "مريم — اختبار",
+      "phone": "",
+      "start_offset_days": -1,
+      "end_offset_days": 1,
+      "amount_baisa": 0,
+      "status": "confirmed",
+      "kind": "booking",
+      "notes": "بيانات وهمية للاختبار فقط"
+    },
+    {
+      "id": "sample-b3",
+      "property_id": "sample-p1",
+      "guest": "أحمد — اختبار",
+      "phone": "",
+      "start_offset_days": 2,
+      "end_offset_days": 4,
+      "amount_baisa": 0,
+      "status": "confirmed",
+      "kind": "booking",
+      "notes": "بيانات وهمية للاختبار فقط"
+    },
+    {
+      "id": "sample-b4",
+      "property_id": "sample-p2",
+      "guest": "نورة — اختبار",
+      "phone": "",
+      "start_offset_days": 5,
+      "end_offset_days": 7,
+      "amount_baisa": 0,
+      "status": "confirmed",
+      "kind": "booking",
+      "notes": "بيانات وهمية للاختبار فقط"
+    },
+    {
+      "id": "sample-b5",
+      "property_id": "sample-p1",
+      "guest": "حجز ملغى — اختبار",
+      "phone": "",
+      "start_offset_days": 6,
+      "end_offset_days": 8,
+      "amount_baisa": 0,
+      "status": "cancelled",
+      "kind": "booking",
+      "notes": "بيانات وهمية للاختبار فقط"
+    },
+    {
+      "id": "sample-b6",
+      "property_id": "sample-p1",
+      "guest": "صيانة المسبح — اختبار",
+      "phone": "",
+      "start_offset_days": 8,
+      "end_offset_days": 9,
+      "amount_baisa": 0,
+      "status": "confirmed",
+      "kind": "maintenance",
+      "notes": "بيانات وهمية للاختبار فقط"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "sample-e1",
+      "property_id": "sample-p1",
+      "name": "تنظيف الشاليه",
+      "category": "العامل والتنظيف",
+      "amount_baisa": 12000,
+      "date_offset_days": -2
+    },
+    {
+      "id": "sample-e2",
+      "property_id": "sample-p2",
+      "name": "فاتورة الماء",
+      "category": "الماء",
+      "amount_baisa": 8500,
+      "date_offset_days": -1
+    },
+    {
+      "id": "sample-e3",
+      "property_id": "sample-p1",
+      "name": "فاتورة الكهرباء",
+      "category": "الكهرباء",
+      "amount_baisa": 24000,
+      "date_offset_days": 0
+    },
+    {
+      "id": "sample-e4",
+      "property_id": "sample-p2",
+      "name": "اشتراك الإنترنت",
+      "category": "الإنترنت",
+      "amount_baisa": 18000,
+      "date_offset_days": 0
+    },
+    {
+      "id": "sample-e5",
+      "property_id": "sample-p1",
+      "name": "صيانة المسبح",
+      "category": "الصيانة",
+      "amount_baisa": 15000,
+      "date_offset_days": -3
+    }
+  ],
+  "price_rules": [
+    {
+      "id": "sample-season1",
+      "property_id": "sample-p1",
+      "name": "أسعار الموسم — اختبار",
+      "start_offset_days": 10,
+      "end_offset_days": 17,
+      "nightly_baisa": 95000
+    }
+  ],
+  "notifications": [
+    {
+      "id": "sample-n1",
+      "title": "بيانات اختبار محلية",
+      "body": "هذه شاليهات وحجوزات ومصاريف وهمية، محفوظة على جهازك فقط.",
+      "is_read": 0
+    },
+    {
+      "id": "sample-n2",
+      "title": "حجز قادم",
+      "body": "شاليه السكينة · حجز توضيحي بعد يومين",
+      "is_read": 0
+    },
+    {
+      "id": "sample-n3",
+      "title": "صيانة مجدولة",
+      "body": "صيانة مسبح الشاليه · بيانات اختبار",
+      "is_read": 0
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 name: rawq
 description: إدارة الشاليهات والحجوزات والمصاريف
 publish_to: none
-version: 1.1.1+5
+version: 1.1.2+6
 environment:
   sdk: '>=3.10.0 <4.0.0'
 dependencies:
@@ -26,6 +26,7 @@ flutter:
   assets:
     - assets/images/chalet.jpg
     - assets/currency/omani-rial.png
+    - assets/test-data/sample-account.json
   fonts:
     - family: RawqArabic
       fonts:

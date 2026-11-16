@@ -37,3 +37,9 @@ New regression coverage verifies sign position in RTL/LTR, bundled artwork, acce
 Local follow-up checks: **26 passing Flutter tests**, clean `flutter analyze --no-pub`, passing capture suite with 26 refreshed screenshots, and `git diff --check`. Additional RTL/LTR form tests verify symbol placement inside editable price fields as well as rendered money. Final source commit: `3cd6b13c8d5729bf4ce480b6e31717497ead678b`.
 
 1.1.1 build results: **Android arm64 APK, unsigned iOS device profile IPA, and web release all succeeded** in [run 43919779610](https://github.com/Yaz001/new-app/actions/runs/43919779610). CI formatting, analysis and 26 Flutter tests also passed. All **18 backend tests passed locally and in CI**. The backend checkout delay resolved, and **all four CI jobs completed successfully**. Original Android signing-key and physical-device validation limits above still apply.
+
+## 1.1.2 local JSON sample account
+
+The owner's latest request adds fictional records for the explicit local test account. Mobile review builds enable `RAWQ_LOCAL_TEST_ACCOUNT=true`; normal builds default to server authentication. Local-account requests never reach the network; a normal account's network failure never switches into sample mode. User data and server APIs are unchanged.
+
+Local verification: clean analyzer; **31 passing Flutter tests with the review-build flag enabled**, including offline username/password UI login, live HTTP isolation, incorrect password rejection, exact-baisa expense create/edit/delete, logout persistence, session restoration, notifications, quote/season/overlap/cancellation calculations, and unchanged RTL/LTR currency/accessibility coverage. The optional capture suite passed and produced 26 real renders from the actual local sample account. Mobile build validation is tracked by the new CI run.

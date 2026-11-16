@@ -8,11 +8,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:rawq/main.dart';
+import 'package:rawq/api.dart';
+import 'package:rawq/controller.dart';
+import 'app_test.dart' show MemoryStore;
 import 'package:rawq/screens/editors.dart';
 import 'apple_ui_test.dart' show liveFixtureController, signInFixture;
 
 const output = String.fromEnvironment('RAWQ_CAPTURE_DIR');
 const sdk = String.fromEnvironment('RAWQ_SDK');
+const localSamples = bool.fromEnvironment('RAWQ_CAPTURE_LOCAL_SAMPLES');
 void main() {
   testWidgets(
     'capture all redesigned destinations and editors',
@@ -74,7 +78,15 @@ void main() {
       }
 
       for (final dark in [false, true]) {
-        final data = liveFixtureController();
+        final data = localSamples
+            ? RawqController(
+                Api(
+                  baseUrl: 'https://unused.example.test/v1',
+                  store: MemoryStore(),
+                  localTestAccountEnabled: true,
+                ),
+              )
+            : liveFixtureController();
         await tester.pumpWidget(
           RepaintBoundary(
             key: const ValueKey('capture'),
@@ -88,7 +100,18 @@ void main() {
         await tester.pumpAndSettle();
         final mode = dark ? 'dark-en' : 'light-ar';
         await capture('$mode-auth');
-        await signInFixture(data);
+        if (localSamples) {
+          await tester.runAsync(
+            () => data.authenticate(
+              register: false,
+              name: '',
+              email: 'Yazan1',
+              password: 'Yazan1231',
+            ),
+          );
+        } else {
+          await signInFixture(data);
+        }
         await tester.pumpAndSettle();
         await tester.runAsync(
           () => precacheImage(

@@ -1,6 +1,6 @@
 # رَوق / Rawq
 
-Version 1.1.1 redesigns the existing application with adaptive Apple-inspired UI, Arabic/English and light/dark support. It includes the official Omani rial artwork and corrected Cupertino Arabic font fallback. Sign-in uses the real backend; the former offline demo has been removed at the owner's request. See [design and validation notes](docs/design/README.md).
+Version 1.1.2 redesigns the existing application with adaptive Apple-inspired UI, Arabic/English and light/dark support. It includes the official Omani rial artwork and corrected Cupertino Arabic font fallback. Normal sign-in uses the real backend. At the owner's latest request, the 1.1.2 mobile review builds additionally enable a separate offline sample account with local JSON data; see [local test account](docs/design/local-test-account.md). See [design and validation notes](docs/design/README.md).
 
 
 A real Flutter application for iOS and Android, with a Node.js API and persistent SQLite storage. This is the implementation of the approved Arabic chalet-management design, including the refined expenses page. The HTML design review is separate and is not the mobile application.

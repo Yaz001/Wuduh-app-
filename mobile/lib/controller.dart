@@ -38,7 +38,8 @@ class RawqController extends ChangeNotifier {
       api.token = await api.store.read();
       // A legacy local sandbox token is not a real backend session.
       // Leave its old local snapshot untouched; never upload it as real account data.
-      if (api.token == 'rawq-demo-local-session') {
+      if (api.token == 'rawq-demo-local-session' ||
+          (api.token == localTestToken && !api.localTestAccountEnabled)) {
         api.token = null;
         await api.store.clear();
       }

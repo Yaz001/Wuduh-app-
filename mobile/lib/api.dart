@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'models.dart';
+import 'local_test_backend.dart';
+
+const localTestToken = 'rawq-local-test-session-v1';
+const localTestBuild = bool.fromEnvironment('RAWQ_LOCAL_TEST_ACCOUNT');
 
 class ApiException implements Exception {
   final String message, code;
@@ -19,6 +23,8 @@ abstract class SessionStore {
   Future<void> clear();
   Future<String?> readEndpoint() async => null;
   Future<void> writeEndpoint(String value) async {}
+  Future<String?> readTestSnapshot() async => null;
+  Future<void> writeTestSnapshot(String value) async {}
 }
 
 class SecureSessionStore implements SessionStore {
@@ -37,17 +43,68 @@ class SecureSessionStore implements SessionStore {
   @override
   Future<void> writeEndpoint(String value) =>
       storage.write(key: 'rawq_dev_endpoint', value: value);
+  @override
+  Future<String?> readTestSnapshot() => storage.read(key: 'rawq_test_data_v1');
+  @override
+  Future<void> writeTestSnapshot(String value) =>
+      storage.write(key: 'rawq_test_data_v1', value: value);
 }
 
 class Api {
   String baseUrl;
   final http.Client client;
   final SessionStore store;
+  final bool localTestAccountEnabled;
+  LocalTestBackend? _localTest;
   String? token;
-  Api({required this.baseUrl, http.Client? client, SessionStore? store})
-    : client = client ?? http.Client(),
-      store = store ?? SecureSessionStore();
+  Api({
+    required this.baseUrl,
+    http.Client? client,
+    SessionStore? store,
+    this.localTestAccountEnabled = localTestBuild,
+  }) : client = client ?? http.Client(),
+       store = store ?? SecureSessionStore();
+  Future<LocalTestBackend> _testBackend() async {
+    if (_localTest != null) return _localTest!;
+    final backend = LocalTestBackend(save: store.writeTestSnapshot);
+    await backend.open(await store.readTestSnapshot());
+    return _localTest = backend;
+  }
+
   Future<Json> request(String path, {String method = 'GET', Json? body}) async {
+    if (localTestAccountEnabled &&
+        method == 'POST' &&
+        path == '/auth/login' &&
+        (body?['email'] as String? ?? '').trim().toLowerCase() == 'yazan1') {
+      if (body?['password'] != 'Yazan1231') {
+        throw ApiException(
+          'البريد أو كلمة المرور غير صحيح',
+          code: 'BAD_CREDENTIALS',
+          status: 401,
+        );
+      }
+      final backend = await _testBackend();
+      final data = await backend.request('/sync');
+      return {'token': localTestToken, 'user': data['user']};
+    }
+    if (token == localTestToken) {
+      if (!localTestAccountEnabled) {
+        throw ApiException('انتهت الجلسة. سجّل الدخول مجدداً', status: 401);
+      }
+      try {
+        return await (await _testBackend()).request(
+          path,
+          method: method,
+          body: body,
+        );
+      } on LocalTestException catch (e) {
+        throw ApiException(
+          e.message,
+          code: 'LOCAL_TEST_VALIDATION',
+          status: 422,
+        );
+      }
+    }
     final uri = Uri.parse('$baseUrl$path');
     if (kReleaseMode && uri.scheme != 'https') {
       throw ApiException('يحتاج إصدار التطبيق إلى اتصال HTTPS آمن');

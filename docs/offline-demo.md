@@ -1,3 +1,5 @@
+> **1.1.2:** The owner requested local sample data again, restricted to the explicit review-build account. Current behavior and credentials: [local test account](design/local-test-account.md). The older implementation below is historical.
+
 > Historical 1.0.2 documentation. Offline demo mode was removed in 1.1.0 at the owner's request. Current builds use real backend authentication and contain no demo records or login bypass.
 
 # Offline demonstration account (1.0.2)

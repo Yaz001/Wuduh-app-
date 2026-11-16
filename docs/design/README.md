@@ -1,3 +1,5 @@
+> **1.1.2 update:** At the owner's latest request, review mobile builds enable the separate offline JSON sample account. See [local test account](local-test-account.md). Earlier real-only statements below describe 1.1.0–1.1.1; normal builds still use real API authentication.
+
 # Rawq Apple-inspired UI · 1.1.0
 
 This redesign modifies the existing Flutter app on `design/apple-ui-20261116`, based on `ab9bf41`. It retains the five tabs, all forms and detail views, all existing API routes, real authentication, SQLite backend, integer-baisa calculations. No package upgrades or third-party packages were added. Flutter stays at 3.47.9.
