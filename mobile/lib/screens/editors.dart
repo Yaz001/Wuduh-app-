@@ -195,7 +195,13 @@ class _EditorSheetState extends State<EditorSheet> {
           context,
           label,
         ).replaceAll(RegExp(r'\s*\((ر\.ع|OMR)\)'), ''),
-        prefixIcon: currency
+        prefixIcon: currency && Directionality.of(context) == TextDirection.ltr
+            ? const Padding(
+                padding: EdgeInsets.all(12),
+                child: OmaniRialSymbol(size: 14),
+              )
+            : null,
+        suffixIcon: currency && Directionality.of(context) == TextDirection.rtl
             ? const Padding(
                 padding: EdgeInsets.all(12),
                 child: OmaniRialSymbol(size: 14),

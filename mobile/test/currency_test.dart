@@ -3,9 +3,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rawq/ui.dart';
+import 'package:rawq/main.dart';
+import 'package:rawq/screens/editors.dart';
+import 'apple_ui_test.dart' show liveFixtureController, signInFixture;
 
 void main() {
   for (final locale in [const Locale('ar', 'OM'), const Locale('en')]) {
+    testWidgets('currency form indicators stay left in $locale', (
+      tester,
+    ) async {
+      final data = liveFixtureController();
+      await tester.pumpWidget(RawqApp(controller: data, locale: locale));
+      await signInFixture(data);
+      await tester.pumpAndSettle();
+      editor(
+        tester.element(find.byType(AppShell)),
+        data,
+        'property',
+        property: data.properties.first,
+      );
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      for (final index in [2, 3]) {
+        final field = fields.at(index);
+        final symbol = find.descendant(
+          of: field,
+          matching: find.byType(OmaniRialSymbol),
+        );
+        final input = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
+        expect(symbol, findsOneWidget);
+        expect(
+          tester.getCenter(symbol).dx,
+          lessThan(tester.getCenter(input).dx),
+        );
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      data.dispose();
+    });
     testWidgets('official currency artwork stays left of amount, $locale', (
       tester,
     ) async {
