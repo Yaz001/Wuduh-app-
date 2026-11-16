@@ -15,6 +15,13 @@ Local checks completed:
 - Real sign-in request dispatch, legacy demo-token migration, no demo credential bypass, saved real sessions, expense save with exact baisa.
 - Additive username migration preserves legacy accounts; real username/email sign-in; new-registration password policy retained; test-account setup cannot silently overwrite a user or run during server startup.
 
-Build validation is defined in `.github/workflows/apple-ui-validation.yml` for Android, unsigned iOS and web. Final run results and source commit are recorded after CI completes.
+CI build validation passed for source commit `8412cdaecd872a378c8e060c1618925622b2be78`:
+
+- Android arm64 debug APK: built and uploaded successfully.
+- iOS device profile build without codesigning: built and packaged successfully as an unsigned IPA on macOS.
+- Web release build: passed.
+- Formatting, analyzer, Flutter tests and backend tests: passed.
+
+[Successful GitHub Actions run](https://github.com/Yaz001/new-app/actions/runs/43842341222). Android uses a fresh CI development signing key; it is a test build, not a verified in-place update for the previously installed APK. The IPA requires Apple signing before installation.
 
 Not established by these checks: physical-device frame rates, VoiceOver/TalkBack usability sessions, gallery permissions on a phone, original Android signing-key availability, public backend hosting or a production deployment. No production data has been imported into previews and no device was installed or modified.
