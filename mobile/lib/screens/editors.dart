@@ -191,7 +191,16 @@ class _EditorSheetState extends State<EditorSheet> {
       style: TextStyle(fontSize: 15, color: context.palette.ink),
       textDirection: currency ? TextDirection.ltr : null,
       decoration: InputDecoration(
-        labelText: tr(context, label),
+        labelText: tr(
+          context,
+          label,
+        ).replaceAll(RegExp(r'\s*\((ر\.ع|OMR)\)'), ''),
+        prefixIcon: currency
+            ? const Padding(
+                padding: EdgeInsets.all(12),
+                child: OmaniRialSymbol(size: 14),
+              )
+            : null,
         labelStyle: TextStyle(fontSize: 12, color: context.palette.muted),
         floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: false,
@@ -503,7 +512,10 @@ class _EditorSheetState extends State<EditorSheet> {
                         vertical: 14,
                       ),
                       child: Row(
+                        textDirection: TextDirection.ltr,
                         children: [
+                          OmaniRialSymbol(size: 20, color: c.palette.muted),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -554,13 +566,6 @@ class _EditorSheetState extends State<EditorSheet> {
                                   ),
                                 ),
                               ],
-                            ),
-                          ),
-                          AppText(
-                            'ر.ع',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: c.palette.muted,
                             ),
                           ),
                         ],

@@ -863,6 +863,14 @@ class _CalendarPageState extends State<CalendarPage> {
         SizedBox(height: 20),
         CupertinoSearchTextField(
           placeholder: tr(c, 'بحث في الحجوزات'),
+          placeholderStyle: TextStyle(
+            fontFamily: language(c) == 'ar'
+                ? 'RawqArabic'
+                : 'CupertinoSystemText',
+            fontFamilyFallback: const ['RawqArabic', 'Roboto'],
+            color: c.palette.muted,
+            fontSize: 14,
+          ),
           backgroundColor: c.palette.surface,
           borderRadius: BorderRadius.circular(14),
           padding: const EdgeInsets.all(14),
@@ -1440,6 +1448,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
         const SizedBox(height: 14),
         CupertinoSearchTextField(
           placeholder: tr(c, 'بحث في المصاريف'),
+          placeholderStyle: TextStyle(
+            fontFamily: language(c) == 'ar'
+                ? 'RawqArabic'
+                : 'CupertinoSystemText',
+            fontFamilyFallback: const ['RawqArabic', 'Roboto'],
+            color: c.palette.muted,
+            fontSize: 14,
+          ),
           backgroundColor: c.palette.surface,
           borderRadius: BorderRadius.circular(14),
           padding: const EdgeInsets.all(14),

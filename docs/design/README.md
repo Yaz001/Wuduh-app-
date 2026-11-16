@@ -70,3 +70,7 @@ The existing API configuration is preserved. No production hostname or hosting w
 ## Latest visual revision
 
 After the owner rejected the initial heavy form layout, all four editor forms were restructured rather than merely recolored. Expense editing now has a compact top Save action, a separate amount entry, one description row and one grouped property/category/date section. Property, booking/maintenance and seasonal-rate forms use grouped rows with a pinned header. Dark surfaces are neutral charcoal rather than a green background. The newer captures in `previews/` replace the rejected intermediate captures and have no demo banner.
+
+## 1.1.1 follow-up
+
+Corrected missing Arabic glyphs in Cupertino search, selector labels and actions, and Latin CSV glyph fallback in capture tests. All displayed money uses the original CBO Omani rial artwork, with preserved proportions, offline rendering, light/dark tint, left-of-numeral placement and accessible currency labels. Form amounts keep the same parsing and baisa values. Original artwork provenance is in `mobile/assets/currency/README.md`; no packages were added. Updated builds are version 1.1.1+5.

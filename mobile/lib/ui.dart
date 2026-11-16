@@ -12,6 +12,8 @@ import 'package:intl/intl.dart' as intl;
 import 'models.dart';
 import 'presentation.dart';
 export 'presentation.dart';
+export 'currency.dart';
+import 'currency.dart';
 
 // Legacy token names remain available; presentation resolves semantic colors per context.
 const ink = Color(0xff18392e),
@@ -91,6 +93,53 @@ ThemeData rawqTheme({
       primaryColor: p.green,
       scaffoldBackgroundColor: p.canvas,
       barBackgroundColor: p.surface,
+      textTheme: CupertinoTextThemeData(
+        primaryColor: p.green,
+        textStyle: TextStyle(
+          fontFamily: font,
+          fontFamilyFallback: const [
+            'RawqArabic',
+            'CupertinoSystemText',
+            'Roboto',
+            'Arial',
+          ],
+          fontSize: 17,
+          color: p.ink,
+        ),
+        actionTextStyle: TextStyle(
+          fontFamily: font,
+          fontFamilyFallback: const [
+            'RawqArabic',
+            'CupertinoSystemText',
+            'Roboto',
+            'Arial',
+          ],
+          fontSize: 17,
+          color: p.green,
+        ),
+        pickerTextStyle: TextStyle(
+          fontFamily: font,
+          fontFamilyFallback: const [
+            'RawqArabic',
+            'CupertinoSystemText',
+            'Roboto',
+            'Arial',
+          ],
+          fontSize: 21,
+          color: p.ink,
+        ),
+        dateTimePickerTextStyle: TextStyle(
+          fontFamily: font,
+          fontFamilyFallback: const [
+            'RawqArabic',
+            'CupertinoSystemText',
+            'Roboto',
+            'Arial',
+          ],
+          fontSize: 21,
+          color: p.ink,
+        ),
+      ),
     ),
     textTheme: TextTheme(
       headlineLarge: TextStyle(
@@ -180,7 +229,17 @@ ThemeData rawqTheme({
       filled: true,
       fillColor: p.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      labelStyle: TextStyle(fontSize: 14, color: p.muted),
+      labelStyle: TextStyle(
+        fontFamily: font,
+        fontFamilyFallback: const ['RawqArabic', 'Roboto'],
+        fontSize: 14,
+        color: p.muted,
+      ),
+      hintStyle: TextStyle(
+        fontFamily: font,
+        fontFamilyFallback: const ['RawqArabic', 'Roboto'],
+        color: p.muted,
+      ),
       floatingLabelStyle: TextStyle(color: p.green),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -791,34 +850,44 @@ class MoneyText extends StatelessWidget {
   final Color? color;
   const MoneyText(this.value, {super.key, this.size = 20, this.color});
   @override
-  Widget build(BuildContext c) => Wrap(
-    spacing: 5,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      Semantics(
-        label: language(c) == 'en'
-            ? '${money(value)} Omani rials'
-            : '${money(value)} ريال عماني',
-        child: ExcludeSemantics(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: value.toDouble(), end: value.toDouble()),
-            duration: motion(c, 220),
-            curve: Curves.easeOutCubic,
-            builder: (context, animated, _) => Text(
-              money(animated.round()),
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                fontFamily: 'RawqArabic',
-                fontSize: size,
-                fontWeight: FontWeight.w500,
-                color: color ?? c.palette.ink,
+  Widget build(BuildContext c) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      children: [
+        ExcludeSemantics(
+          child: OmaniRialSymbol(
+            size: size * .7,
+            color: color ?? c.palette.ink,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Semantics(
+          label: language(c) == 'en'
+              ? '${money(value)} Omani rials'
+              : '${money(value)} ريال عماني',
+          child: ExcludeSemantics(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: value.toDouble(), end: value.toDouble()),
+              duration: motion(c, 220),
+              curve: Curves.easeOutCubic,
+              builder: (context, animated, _) => Text(
+                money(animated.round()),
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: 'RawqArabic',
+                  fontSize: size,
+                  fontWeight: FontWeight.w500,
+                  color: color ?? c.palette.ink,
+                ),
               ),
             ),
           ),
         ),
-      ),
-      AppText('ر.ع', style: TextStyle(color: c.palette.muted, fontSize: 11)),
-    ],
+      ],
+    ),
   );
 }
 
@@ -870,7 +939,7 @@ String csvReport(
       'الوصف',
       'التاريخ',
       'المغادرة',
-      'المبلغ ر.ع',
+      'المبلغ OMR',
       'الحالة',
     ],
     ...bookings
@@ -984,7 +1053,14 @@ class AppSelect<T> extends StatelessWidget {
                   children: [
                     AppText(
                       decoration?.labelText ?? '',
-                      style: TextStyle(fontSize: 11, color: c.palette.muted),
+                      style: TextStyle(
+                        fontFamily: language(c) == 'ar'
+                            ? 'RawqArabic'
+                            : 'CupertinoSystemText',
+                        fontFamilyFallback: const ['RawqArabic', 'Roboto'],
+                        fontSize: 11,
+                        color: c.palette.muted,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     DefaultTextStyle(

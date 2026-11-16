@@ -1,3 +1,4 @@
+import 'currency.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -113,16 +114,47 @@ class AppText extends StatelessWidget {
     this.translate = true,
   });
   @override
-  Widget build(BuildContext c) => Text(
-    translate ? tr(c, data) : data,
-    style: style,
-    textAlign: textAlign,
-    textDirection: textDirection,
-    overflow: overflow,
-    maxLines: maxLines,
-    softWrap: softWrap,
-    semanticsLabel: semanticsLabel == null ? null : tr(c, semanticsLabel!),
-  );
+  Widget build(BuildContext c) {
+    final text = translate ? tr(c, data) : data;
+    final effectiveStyle = DefaultTextStyle.of(c).style
+        .merge(style)
+        .copyWith(
+          fontFamilyFallback: const [
+            'RawqArabic',
+            'CupertinoSystemText',
+            'Roboto',
+            'Arial',
+          ],
+        );
+    if (text == 'ر.ع' || text == 'OMR') {
+      return OmaniRialSymbol(
+        size: effectiveStyle.fontSize ?? 13,
+        color: effectiveStyle.color,
+      );
+    }
+    if (!RegExp(r'[0-9٠-٩۰-۹][0-9٠-٩۰-۹,.٬٫]*\s*(ر\.ع|OMR)').hasMatch(text)) {
+      return Text(
+        text,
+        style: effectiveStyle,
+        textAlign: textAlign,
+        textDirection: textDirection,
+        overflow: overflow,
+        maxLines: maxLines,
+        softWrap: softWrap,
+        semanticsLabel: semanticsLabel == null ? null : tr(c, semanticsLabel!),
+      );
+    }
+    return Text.rich(
+      TextSpan(children: rialSpans(c, text, effectiveStyle)),
+      style: effectiveStyle,
+      textAlign: textAlign,
+      textDirection: textDirection,
+      overflow: overflow,
+      maxLines: maxLines,
+      softWrap: softWrap,
+      semanticsLabel: semanticsLabel == null ? null : tr(c, semanticsLabel!),
+    );
+  }
 }
 
 const dynamicCopy = {

@@ -50,6 +50,9 @@ void main() {
       await font('packages/cupertino_icons/CupertinoIcons', [
         '${File.fromUri(iconRoot).path}/assets/CupertinoIcons.ttf',
       ]);
+      await font('Roboto', [
+        '$sdk/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
+      ]);
       await font('CupertinoSystemText', [
         '$sdk/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
       ]);
