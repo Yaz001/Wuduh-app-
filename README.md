@@ -160,9 +160,9 @@ The following captures were already present in this private repository. They sho
 
 | Home | Reports |
 | --- | --- |
-| <img src="docs/screenshots/phone_release_home.png" alt="Existing Wuduh home capture" width="300"> | <img src="docs/screenshots/phone_release_reports_default.png" alt="Existing Wuduh reports capture" width="300"> |
+| <img src="docs/screenshots/wuduh-dashboard-current.png" alt="Existing Wuduh home capture" width="300"> | <img src="docs/screenshots/wuduh-onboarding-current.png" alt="Existing Wuduh reports capture" width="300"> |
 
-All original captures are retained in [docs/screenshots](docs/screenshots), including design iterations. [Source review](docs/REVIEW.md) · [File inventory](docs/FILES.md)
+Current captures are in [docs/screenshots](docs/screenshots). Earlier unverified design captures are excluded from the maintained source. 
 
 ```mermaid
 flowchart LR
