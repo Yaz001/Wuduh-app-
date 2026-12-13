@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Wuduh - وضوح
 
 Wuduh is a private, login-free expense tracker for Android and iOS. Its name
@@ -150,7 +149,7 @@ The exact build steps for the shareable Shortcut are in
 
 Manual share/copy import remains available. Both flows avoid reading the full
 SMS inbox and keep the public Android build easier to explain in store review.
-=======
-# new-app
-fin
->>>>>>> 581029b128f73ca18663234ad7c9910fd86837ef
+
+## Repository identity
+
+The repository is named `new-app`; the application/package name is **Wuduh (وضوح)**. The package manifest requires Dart `^3.10.8`; use a Flutter SDK containing a compatible Dart version.
