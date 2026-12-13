@@ -13,7 +13,7 @@ abstract final class AppColors {
   static const gold = Color(0xFFF5BF55);
   static const sky = Color(0xFF76B9E8);
   static const lilac = Color(0xFF9A91E8);
-  static const muted = Color(0xFF718086);
+  static const muted = Color(0xFF596B73);
   static const border = Color(0xFFE8EBE7);
 }
 
@@ -155,11 +155,11 @@ ThemeData _baseTheme(ColorScheme scheme) {
       ),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
-    builders: <TargetPlatform, PageTransitionsBuilder>{
-      TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    },
-  ),
+      builders: <TargetPlatform, PageTransitionsBuilder>{
+        TargetPlatform.android: ZoomPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
   );
 }
 

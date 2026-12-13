@@ -172,3 +172,11 @@ flowchart LR
     Local --> Ledger[Accounts and ledger]
     Local --> Reports[Dashboard and reports]
 ```
+
+## Current interface verification
+
+<img src="docs/screenshots/wuduh-dashboard-current.png" alt="Wuduh dashboard from a fresh local web session using repository-seeded sample transactions" width="320">
+
+A new local Flutter web capture after onboarding. Displayed transactions come from the repository's sample seed in a fresh browser profile; no bank account was connected. The dashboard image is kept in this private repository.
+
+Card actions now have keyboard/focus feedback and the shared muted-text color has stronger contrast. Flutter 3.50.3 web compilation passes; 23 tests pass with one existing test skipped. Static analysis has no errors/warnings but retains Material-import deprecation info. Native Android/iOS import flows were not rerun on devices.

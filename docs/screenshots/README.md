@@ -41,3 +41,6 @@ All 39 PNGs were moved from the repository root without changing their bytes. Th
 - [phone_wuduh_test.png](phone_wuduh_test.png)
 - [phone_wuduh_test_after_second_skip.png](phone_wuduh_test_after_second_skip.png)
 - [phone_wuduh_test_after_skip.png](phone_wuduh_test_after_skip.png)
+
+
+Current `wuduh-*-current.png` captures are from a fresh local Flutter web session. Dashboard records are confirmed repository sample-seed data; older captures retain their earlier, unverified provenance.
