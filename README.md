@@ -99,7 +99,7 @@ test/                  Parser, state, persistence, and UI smoke tests
 
 ## Run locally
 
-Requirements: Flutter 3.38 or newer and a configured Android or iOS toolchain.
+Requirements: a Flutter SDK bundling Dart 3.10.8 or a compatible newer Dart 3.x SDK, plus a configured Android or iOS toolchain.
 
 ```bash
 flutter pub get
@@ -153,3 +153,22 @@ SMS inbox and keep the public Android build easier to explain in store review.
 ## Repository identity
 
 The repository is named `new-app`; the application/package name is **Wuduh (وضوح)**. The package manifest requires Dart `^3.10.8`; use a Flutter SDK containing a compatible Dart version.
+
+## Screenshots
+
+The following captures were already present in this private repository. They show earlier UI states and sample-looking ledger values; their data provenance was not independently verified and the app was not rerun for this review.
+
+| Home | Reports |
+| --- | --- |
+| <img src="docs/screenshots/phone_release_home.png" alt="Existing Wuduh home capture" width="300"> | <img src="docs/screenshots/phone_release_reports_default.png" alt="Existing Wuduh reports capture" width="300"> |
+
+All original captures are retained in [docs/screenshots](docs/screenshots), including design iterations. [Source review](docs/REVIEW.md) · [File inventory](docs/FILES.md)
+
+```mermaid
+flowchart LR
+    Input[Share / paste / native notification handoff] --> Parser[On-device SMS parser]
+    Parser --> Review[Transaction review and deduplication]
+    Review --> Local[(Local preferences)]
+    Local --> Ledger[Accounts and ledger]
+    Local --> Reports[Dashboard and reports]
+```
