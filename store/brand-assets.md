@@ -6,7 +6,7 @@ Reviewed: 6 July 2026
 
 Wuduh bundles logos locally and never fetches them while the customer is using
 the app. A brand is included when it is useful for recognizing a common Oman
-transaction or a bank currently listed by the Central Bank of Oman.
+transaction or a commonly used personal banking account.
 
 High-resolution local app icons were selected from Apple's public Oman App
 Store catalogue only after the seller matched the brand owner. Remaining icons
@@ -16,8 +16,6 @@ instead of presenting an unrelated image.
 
 ## Oman sources checked
 
-- Central Bank of Oman licensed banks:
-  https://cbo.gov.om/Pages/LicensedBanks.aspx
 - Oman fuel providers: Oman Oil Marketing Company, Shell Oman, and Al Maha
 - Telecom: Omantel, Ooredoo Oman, Vodafone Oman, Awasr, FRiENDi, and Renna
 - Retail: LuLu, HyperMax, Nesto, SPAR, The Sultan Center, and KM Trading

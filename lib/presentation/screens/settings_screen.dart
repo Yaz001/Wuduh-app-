@@ -526,7 +526,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Local budgeting only · Independent, not a government service',
+                  'Personal budgeting · Your data stays on your device',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: theme.colorScheme.onSurfaceVariant.withValues(

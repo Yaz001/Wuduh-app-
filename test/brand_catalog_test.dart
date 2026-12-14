@@ -25,7 +25,7 @@ void main() {
     );
   });
 
-  test('recognizes current CBO-listed bank names', () {
+  test('recognizes supported bank names', () {
     for (final name in const [
       'Bank Muscat',
       'Bank Dhofar',

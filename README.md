@@ -5,8 +5,24 @@ means "clarity" in Arabic. It
 turns bank transaction messages into a clean ledger, then summarizes income,
 expenses, categories, and month-to-month trends.
 
-Wuduh is an independent personal budgeting app. It is not affiliated with the
-Government of Oman, the Central Bank of Oman, or any commercial bank.
+Wuduh is an independent personal budgeting app, designed and developed by Yazan Al Hasani.
+
+## A closer look at the interface
+
+These captures come from the implemented Flutter interface. All amounts,
+transactions and account labels are fictional demonstration data.
+
+| Overview | Ledger |
+|---|---|
+| ![Wuduh overview with fictional demo data](docs/screenshots/wuduh-dashboard.png) | ![Searchable local ledger](docs/screenshots/wuduh-ledger.png) |
+| Reports | Dark mode |
+| ![Category reports](docs/screenshots/wuduh-reports.png) | ![Dark-mode dashboard](docs/screenshots/wuduh-dark.png) |
+
+[Transaction import screen](docs/screenshots/wuduh-import.png)
+
+The interface brings together a balance overview, weekly spending, account-aware
+transactions, category reports and an explicit message-import flow. The same
+layout adapts to light and dark modes, with reusable cards and amount labels.
 
 ## What is included
 
@@ -29,20 +45,14 @@ Government of Oman, the Central Bank of Oman, or any commercial bank.
 - Reports with category breakdowns and friendly smart insights
 - Light/dark themes, currency selection, demo data, and local-data controls
 - Custom Android adaptive/legacy and iOS launcher icons
-- Official Central Bank of Oman rial sign with light, medium, and bold weights
+- Consistent currency typography with light, medium, and bold weights
 
-## Omani rial sign
+## Interface design
 
-Wuduh uses the official sign artwork published by the
-[Central Bank of Oman](https://cbo.gov.om/omrsymbol). The supplied CBO vectors
-are bundled as a small custom font mapped to `U+20C4` and rendered through one
-reusable money component.
-
-The implementation follows the official guidance: the sign stays to the left
-of the numeral in both LTR and RTL interfaces, matches the text height,
-preserves its geometry, retains spacing from the value, and inherits the text
-color for sufficient contrast. The source vectors and reproducible generator
-are in `assets/fonts/source/` and `tool/generate_omr_font.py`.
+A calm mint-and-cream palette, readable money typography and account-aware
+charts keep everyday finances easy to scan. The same visual language carries
+through the dashboard, ledger, reports and import flow. Light and dark modes
+are available.
 
 ## Privacy model
 
@@ -120,7 +130,7 @@ Regenerate launcher icons after changing `assets/icons/app_icon.png`:
 dart run flutter_launcher_icons
 ```
 
-Regenerate the Omani rial font after updating the official source vectors:
+Regenerate the Omani rial font after updating the bundled source vectors:
 
 ```bash
 python -m pip install fonttools

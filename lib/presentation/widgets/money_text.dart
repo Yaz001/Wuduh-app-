@@ -4,10 +4,7 @@ import '../../core/utils/currencies.dart';
 import '../../core/utils/formatters.dart';
 import '../../domain/models/transaction_entry.dart';
 
-/// Renders money while applying the Central Bank of Oman's official rial sign.
-///
-/// CBO requires the sign to remain left of the numeral in every language,
-/// match the text height, preserve its geometry, and retain visible spacing.
+/// Renders currency amounts with consistent glyph alignment and spacing.
 class MoneyText extends StatelessWidget {
   const MoneyText({
     required this.amount,
@@ -69,7 +66,7 @@ class MoneyText extends StatelessWidget {
         : '';
 
     return Directionality(
-      // The official sign always stays left of the numeral, including in RTL.
+      // Keep the currency glyph left of the numeral in RTL and LTR layouts.
       textDirection: TextDirection.ltr,
       child: Semantics(
         label: '$semanticsSign$_unsignedNumber Omani rials',
@@ -85,7 +82,7 @@ class MoneyText extends StatelessWidget {
                     fontWeight: effectiveStyle.fontWeight ?? FontWeight.w500,
                   ),
                 ),
-                // A deliberate thin space satisfies CBO's spacing rule.
+                // Keep a thin space between the currency glyph and value.
                 const TextSpan(text: '\u2009'),
                 TextSpan(text: _number),
               ],

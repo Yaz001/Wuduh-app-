@@ -44,10 +44,8 @@ share/paste a bank alert, or explicitly enable Wuduh automatic import through
 Android Notification Access. iOS does not allow direct SMS inbox access, so
 Wuduh provides an explicit Shortcuts handoff.
 
-Wuduh is an independent personal budgeting tool. It is not a bank, payment
-provider, government service, or financial adviser. Merchant and bank names are
-used only to identify transactions; their owners do not sponsor or endorse
-Wuduh.
+Wuduh is an independent personal budgeting tool designed for everyday record-keeping.
+Merchant labels help recognize transaction entries.
 
 ## Apple App Store
 

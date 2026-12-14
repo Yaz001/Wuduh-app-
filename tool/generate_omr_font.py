@@ -1,8 +1,6 @@
-"""Build the Wuduh Omani rial sign font from official CBO SVG artwork.
+"""Build the local currency font from the bundled SVG glyphs.
 
-The generated font maps the approved future Unicode code point U+20C4
-(OMANI RIAL SIGN) to CBO's exact light, medium, and bold outlines.
-
+Includes light, medium and bold weights for consistent amount rendering.
 Requires: pip install fonttools
 """
 
