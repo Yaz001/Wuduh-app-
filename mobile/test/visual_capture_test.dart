@@ -1,8 +1,11 @@
+import 'support/sample_auth.dart';
+
 // Optional reproducible captures of the real app, using isolated API test fixtures.
 // flutter test test/visual_capture_test.dart --dart-define=RAWQ_CAPTURE_DIR=/absolute/path --dart-define=RAWQ_SDK=/path/to/flutter
 import 'dart:io';
 import 'dart:convert';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,8 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:rawq/main.dart';
 import 'package:rawq/api.dart';
 import 'package:rawq/controller.dart';
+
 import 'app_test.dart' show MemoryStore;
+
 import 'package:rawq/screens/editors.dart';
+
 import 'apple_ui_test.dart' show liveFixtureController, signInFixture;
 
 const output = String.fromEnvironment('RAWQ_CAPTURE_DIR');
@@ -48,9 +54,8 @@ void main() {
       final icons = (config['packages'] as List).firstWhere(
         (p) => p['name'] == 'cupertino_icons',
       );
-      final iconRoot = File(
-        '.dart_tool/package_config.json',
-      ).absolute.uri.resolve(icons['rootUri']);
+      final iconRoot = File('.dart_tool/package_config.json').absolute.uri
+          .resolve(icons['rootUri']);
       await font('packages/cupertino_icons/CupertinoIcons', [
         '${File.fromUri(iconRoot).path}/assets/CupertinoIcons.ttf',
       ]);
@@ -70,9 +75,8 @@ void main() {
           final image = await boundary.toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           await Directory(output).create(recursive: true);
-          await File(
-            '$output/$name.png',
-          ).writeAsBytes(bytes!.buffer.asUint8List());
+          await File('$output/$name.png')
+              .writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
       }
@@ -84,6 +88,7 @@ void main() {
                   baseUrl: 'https://unused.example.test/v1',
                   store: MemoryStore(),
                   localTestAccountEnabled: true,
+                  localTestPassword: sampleTestPassword,
                 ),
               )
             : liveFixtureController();
@@ -106,7 +111,7 @@ void main() {
               register: false,
               name: '',
               email: 'Yazan1',
-              password: 'Yazan1231',
+              password: sampleTestPassword,
             ),
           );
         } else {

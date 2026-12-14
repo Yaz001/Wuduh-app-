@@ -1,5 +1,9 @@
+import 'local_test_config.dart';
+
 import 'dart:convert';
+
 import 'models.dart';
+
 import 'package:flutter/services.dart';
 
 /// Explicit local test-account adapter. Its sample records never reach the API.
@@ -11,10 +15,14 @@ class LocalTestException implements Exception {
 class LocalTestBackend {
   final Future<void> Function(String) save;
   final DateTime Function() clock;
+  final String password;
   late Json _data;
   int _sequence = 0;
-  LocalTestBackend({required this.save, DateTime Function()? clock})
-    : clock = clock ?? muscatToday;
+  LocalTestBackend({
+    required this.save,
+    DateTime Function()? clock,
+    this.password = configuredLocalTestPassword,
+  }) : clock = clock ?? muscatToday;
   String get today => dayKey(clock());
   List<Json> rows(String key) => (_data[key] as List).cast<Json>();
   Future<void> open(String? saved) async {
@@ -202,7 +210,7 @@ class LocalTestBackend {
     if (uri.path == '/quote' && method == 'POST') return quote(b);
     if (uri.path == '/auth/logout' && method == 'POST') return {'ok': true};
     if (uri.path == '/account' && method == 'DELETE') {
-      if (b['password'] != 'Yazan1231') {
+      if (password.isEmpty || b['password'] != password) {
         throw LocalTestException('كلمة المرور غير صحيحة');
       }
       await open(null);

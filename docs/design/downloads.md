@@ -14,7 +14,7 @@ Sign in to GitHub with access to this private repository before downloading. Ext
 
 Username: `Yazan1`
 
-Password: `Yazan1231`
+Password: supplied locally through `RAWQ_LOCAL_TEST_PASSWORD`.
 
 These builds include fictional local JSON records: two properties, six bookings (including maintenance and cancelled records), five expenses, one seasonal rate and three notifications. Local edits persist on the device. No server, USB reverse or API URL setup is needed for this account. Normal builds default to real server authentication; the test account does not grant real backend access. See [account behavior](local-test-account.md).
 
@@ -23,3 +23,10 @@ These builds include fictional local JSON records: two properties, six bookings 
 The IPA needs Apple signing, for example with Sideloadly. No Apple credentials are embedded. Android uses a fresh CI development key, so compatibility as an update over a previously installed APK is not established. Preserve existing app data; do not uninstall a data-containing app simply to bypass a signature mismatch.
 
 CI artifact links expire November 30, 2026. These are review builds, not a production deployment. No device was installed or modified.
+
+
+Local sample builds require both `--dart-define=RAWQ_LOCAL_TEST_ACCOUNT=true`
+and `--dart-define=RAWQ_LOCAL_TEST_PASSWORD=YOUR_THROWAWAY_VALUE`. A missing
+value rejects local sample login without making an HTTP request. Use a fictional
+throwaway value, never a real password: build-time values are embedded in the app.
+Unit/widget tests inject their own fictional fixture and need no private credential.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The CBO's original medium-weight artwork, bundled for offline/older devices.
+/// The currency glyph's original medium-weight artwork, bundled for offline/older devices.
 class OmaniRialSymbol extends StatelessWidget {
   final double size;
   final Color? color;

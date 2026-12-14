@@ -28,9 +28,9 @@ Not established by these checks: physical-device frame rates, VoiceOver/TalkBack
 
 ## 1.1.1 typography and Omani rial follow-up
 
-Arabic-capable Cupertino text/picker/action styles, explicit search placeholder fonts, and bundled Latin fallback in headless captures correct the previously visible missing glyphs. All UI amounts use the CBO medium artwork, including inline summaries and form currency indicators. The symbol remains left of numerals in both directions and scales with system text; constrained amount groups scale down together instead of overflowing. CSV retains a plain ISO `OMR` currency header.
+Arabic-capable Cupertino text/picker/action styles, explicit search placeholder fonts, and bundled Latin fallback in headless captures correct the previously visible missing glyphs. All UI amounts use the currency glyph medium artwork, including inline summaries and form currency indicators. The symbol remains left of numerals in both directions and scales with system text; constrained amount groups scale down together instead of overflowing. CSV retains a plain ISO `OMR` currency header.
 
-Asset provenance and unchanged-image source are documented in `mobile/assets/currency/README.md`. Direct CBO requests returned HTTP 503; the original CBO-attributed PNG was retrieved from the linked Commons mirror, not redrawn. The image is bundled for offline use; no new dependency or device Unicode support is required.
+Asset provenance and unchanged-image source are documented in `mobile/assets/currency/README.md`. Direct currency glyph requests returned HTTP 503; the original currency glyph-attributed PNG was retrieved from the linked Commons mirror, not redrawn. The image is bundled for offline use; no new dependency or device Unicode support is required.
 
 New regression coverage verifies sign position in RTL/LTR, bundled artwork, accessible amount labels with enlarged text, and Cupertino Arabic font fallback. Screenshots are refreshed from real rendered widgets. Version is 1.1.1+5; CI results for this follow-up are recorded separately below when available.
 

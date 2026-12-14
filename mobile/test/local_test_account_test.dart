@@ -1,3 +1,4 @@
+import 'support/sample_auth.dart';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -16,6 +17,26 @@ class SnapshotStore extends MemoryStore {
 }
 
 void main() {
+  test('local sample login requires explicit demo configuration', () async {
+    var networkCalls = 0;
+    final api = Api(
+      baseUrl: 'https://api.example.test/v1',
+      store: SnapshotStore(),
+      localTestAccountEnabled: true,
+      localTestPassword: '',
+      client: MockClient((request) async {
+        networkCalls++;
+        throw StateError('The local sample must not reach the network.');
+      }),
+    );
+    await expectLater(
+      api.request('/auth/login', method: 'POST',
+        body: {'email': 'Yazan1', 'password': sampleTestPassword}),
+      throwsA(isA<ApiException>().having((error) => error.status, 'status', 401)),
+    );
+    expect(networkCalls, 0);
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
@@ -27,6 +48,7 @@ void main() {
         baseUrl: 'https://api.example.test/v1',
         store: store,
         localTestAccountEnabled: true,
+        localTestPassword: sampleTestPassword,
         client: MockClient((r) async {
           networkCalls++;
           throw http.ClientException(
@@ -40,7 +62,7 @@ void main() {
         register: false,
         name: '',
         email: 'Yazan1',
-        password: 'Yazan1231',
+        password: sampleTestPassword,
       );
       expect(c.error, isNull);
       expect(c.properties.length, 2);
@@ -75,7 +97,7 @@ void main() {
         register: false,
         name: '',
         email: 'yazan1',
-        password: 'Yazan1231',
+        password: sampleTestPassword,
       );
       c.dispose();
       c = RawqController(api());
@@ -99,6 +121,7 @@ void main() {
         baseUrl: 'https://api.example.test/v1',
         store: SnapshotStore(),
         localTestAccountEnabled: true,
+        localTestPassword: sampleTestPassword,
         client: MockClient((r) async {
           paths.add(r.url.path);
           return http.Response(
@@ -153,7 +176,7 @@ void main() {
       await api.request(
         '/auth/login',
         method: 'POST',
-        body: {'email': 'Yazan1', 'password': 'Yazan1231'},
+        body: {'email': 'Yazan1', 'password': sampleTestPassword},
       );
       expect(paths, ['/v1/auth/login']);
       c.dispose();

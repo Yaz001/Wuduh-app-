@@ -75,4 +75,4 @@ After the owner rejected the initial heavy form layout, all four editor forms we
 
 ## 1.1.1 follow-up
 
-Corrected missing Arabic glyphs in Cupertino search, selector labels and actions, and Latin CSV glyph fallback in capture tests. All displayed money uses the original CBO Omani rial artwork, with preserved proportions, offline rendering, light/dark tint, left-of-numeral placement and accessible currency labels. Form amounts keep the same parsing and baisa values. Original artwork provenance is in `mobile/assets/currency/README.md`; no packages were added. Updated builds are version 1.1.1+5.
+Corrected missing Arabic glyphs in Cupertino search, selector labels and actions, and Latin CSV glyph fallback in capture tests. All displayed money uses the original currency glyph Omani rial artwork, with preserved proportions, offline rendering, light/dark tint, left-of-numeral placement and accessible currency labels. Form amounts keep the same parsing and baisa values. Original artwork provenance is in `mobile/assets/currency/README.md`; no packages were added. Updated builds are version 1.1.1+5.

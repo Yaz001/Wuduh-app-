@@ -1,4 +1,4 @@
-> Refreshed for 1.1.1+5: corrected Arabic/Latin font fallback and the official Omani rial artwork. Captures use isolated API test fixtures only; no runtime demo mode is included.
+> Refreshed for 1.1.1+5: corrected Arabic/Latin font fallback and the consistent local currency typography. Captures use isolated API test fixtures only; no runtime demo mode is included.
 
 # Actual Flutter UI previews
 

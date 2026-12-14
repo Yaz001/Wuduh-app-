@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import 'api.dart';
 import 'models.dart';
 
@@ -39,7 +40,9 @@ class RawqController extends ChangeNotifier {
       // A legacy local sandbox token is not a real backend session.
       // Leave its old local snapshot untouched; never upload it as real account data.
       if (api.token == 'rawq-demo-local-session' ||
-          (api.token == localTestToken && !api.localTestAccountEnabled)) {
+          (api.token == localTestToken &&
+              (!api.localTestAccountEnabled ||
+                  api.localTestPassword.isEmpty))) {
         api.token = null;
         await api.store.clear();
       }

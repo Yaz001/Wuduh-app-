@@ -1,3 +1,5 @@
+import 'support/sample_auth.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -5,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:rawq/api.dart';
 import 'package:rawq/controller.dart';
 import 'package:rawq/main.dart';
+
 import 'local_test_account_test.dart' show SnapshotStore;
 
 void main() {
@@ -20,6 +23,7 @@ void main() {
           baseUrl: 'https://unused.example.test/v1',
           store: SnapshotStore(),
           localTestAccountEnabled: true,
+          localTestPassword: sampleTestPassword,
           client: MockClient(
             (_) async => throw http.ClientException('offline'),
           ),
@@ -28,7 +32,10 @@ void main() {
       await tester.pumpWidget(RawqApp(controller: c));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).at(0), 'Yazan1');
-      await tester.enterText(find.byType(TextFormField).at(1), 'Yazan1231');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        sampleTestPassword,
+      );
       await tester.ensureVisible(find.text('دخول'));
       await tester.tap(find.text('دخول'));
       await tester.pumpAndSettle();

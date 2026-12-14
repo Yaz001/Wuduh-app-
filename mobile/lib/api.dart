@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+
 import 'models.dart';
 import 'local_test_backend.dart';
+import 'local_test_config.dart';
 
 const localTestToken = 'rawq-local-test-session-v1';
 const localTestBuild = bool.fromEnvironment('RAWQ_LOCAL_TEST_ACCOUNT');
@@ -55,6 +58,7 @@ class Api {
   final http.Client client;
   final SessionStore store;
   final bool localTestAccountEnabled;
+  final String localTestPassword;
   LocalTestBackend? _localTest;
   String? token;
   Api({
@@ -62,11 +66,15 @@ class Api {
     http.Client? client,
     SessionStore? store,
     this.localTestAccountEnabled = localTestBuild,
+    this.localTestPassword = configuredLocalTestPassword,
   }) : client = client ?? http.Client(),
        store = store ?? SecureSessionStore();
   Future<LocalTestBackend> _testBackend() async {
     if (_localTest != null) return _localTest!;
-    final backend = LocalTestBackend(save: store.writeTestSnapshot);
+    final backend = LocalTestBackend(
+      save: store.writeTestSnapshot,
+      password: localTestPassword,
+    );
     await backend.open(await store.readTestSnapshot());
     return _localTest = backend;
   }
@@ -76,7 +84,7 @@ class Api {
         method == 'POST' &&
         path == '/auth/login' &&
         (body?['email'] as String? ?? '').trim().toLowerCase() == 'yazan1') {
-      if (body?['password'] != 'Yazan1231') {
+      if (localTestPassword.isEmpty || body?['password'] != localTestPassword) {
         throw ApiException(
           'البريد أو كلمة المرور غير صحيح',
           code: 'BAD_CREDENTIALS',
@@ -88,7 +96,7 @@ class Api {
       return {'token': localTestToken, 'user': data['user']};
     }
     if (token == localTestToken) {
-      if (!localTestAccountEnabled) {
+      if (!localTestAccountEnabled || localTestPassword.isEmpty) {
         throw ApiException('انتهت الجلسة. سجّل الدخول مجدداً', status: 401);
       }
       try {
